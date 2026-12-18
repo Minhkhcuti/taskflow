@@ -1,0 +1,66 @@
+File này quy định những file và thư mục chưa được Git theo dõi mà chúng ta muốn Git bỏ qua.
+# =========================
+# Environment variables
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# Java & Spring Boot
+# =========================
+target/
+*.class
+*.log
+hs_err_pid*
+replay_pid*
+
+# Local application configuration
+application-local.properties
+application-local.yml
+application-local.yaml
+
+# =========================
+# React & Node.js
+# =========================
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# =========================
+# IntelliJ IDEA
+# =========================
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# =========================
+# Visual Studio Code
+# =========================
+.vscode/
+
+# =========================
+# Operating System
+# =========================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# =========================
+# Testing
+# =========================
+coverage/
+
+# =========================
+# Local Data
+# =========================
+uploads/
+postgres-data/
+redis-data/
