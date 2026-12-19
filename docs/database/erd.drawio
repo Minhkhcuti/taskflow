@@ -1,0 +1,627 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="24.7.17">
+  <diagram id="01-Logical-ERD" name="01 Logical ERD">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="1060" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="TaskFlow  |  Logical ERD" style="text;html=1;fontSize=27;fontStyle=1;fontColor=#0F172A;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1400" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="MVP • 9 entities • Crow’s foot notation • Historical account references are listed below and shown on page 3" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="40" y="76" width="1400" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="users" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="55" y="270" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="users_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=2;" vertex="1" parent="users">
+          <mxGeometry x="0" y="0" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="users_header" value="users" style="rounded=0;html=1;fillColor=#1D4ED8;strokeColor=#1D4ED8;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="users">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="users_desc" value="Account identity and credentials" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="users">
+          <mxGeometry x="9" y="36" width="242" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="55" y="105" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=2;" vertex="1" parent="auth_sessions">
+          <mxGeometry x="0" y="0" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions_header" value="auth_sessions" style="rounded=0;html=1;fillColor=#1D4ED8;strokeColor=#1D4ED8;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="auth_sessions">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions_desc" value="Refresh session and immediate revocation" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="auth_sessions">
+          <mxGeometry x="9" y="36" width="242" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="420" y="105" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=2;" vertex="1" parent="workspaces">
+          <mxGeometry x="0" y="0" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces_header" value="workspaces" style="rounded=0;html=1;fillColor=#0F766E;strokeColor=#0F766E;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="workspaces">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces_desc" value="Tenant and collaboration boundary" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="workspaces">
+          <mxGeometry x="9" y="36" width="242" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_members" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="420" y="355" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_members_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=2;" vertex="1" parent="workspace_members">
+          <mxGeometry x="0" y="0" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_members_header" value="workspace_members" style="rounded=0;html=1;fillColor=#0F766E;strokeColor=#0F766E;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="workspace_members">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_members_desc" value="Current workspace membership and role" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="workspace_members">
+          <mxGeometry x="9" y="36" width="242" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="420" y="590" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=2;" vertex="1" parent="workspace_invitations">
+          <mxGeometry x="0" y="0" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations_header" value="workspace_invitations" style="rounded=0;html=1;fillColor=#0F766E;strokeColor=#0F766E;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="workspace_invitations">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations_desc" value="Invitation lifecycle for existing registered accounts" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="workspace_invitations">
+          <mxGeometry x="9" y="36" width="242" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="projects" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="785" y="105" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="projects_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;strokeWidth=2;" vertex="1" parent="projects">
+          <mxGeometry x="0" y="0" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="projects_header" value="projects" style="rounded=0;html=1;fillColor=#7C3AED;strokeColor=#7C3AED;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="projects">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="projects_desc" value="Project within a workspace" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="projects">
+          <mxGeometry x="9" y="36" width="242" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="project_members" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="785" y="355" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="project_members_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;strokeWidth=2;" vertex="1" parent="project_members">
+          <mxGeometry x="0" y="0" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="project_members_header" value="project_members" style="rounded=0;html=1;fillColor=#7C3AED;strokeColor=#7C3AED;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="project_members">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="project_members_desc" value="Explicit active project participation" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="project_members">
+          <mxGeometry x="9" y="36" width="242" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="105" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B45309;strokeWidth=2;" vertex="1" parent="tasks">
+          <mxGeometry x="0" y="0" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_header" value="tasks" style="rounded=0;html=1;fillColor=#B45309;strokeColor=#B45309;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="tasks">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_desc" value="Work item and Kanban placement" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="tasks">
+          <mxGeometry x="9" y="36" width="242" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="comments" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="355" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B45309;strokeWidth=2;" vertex="1" parent="comments">
+          <mxGeometry x="0" y="0" width="260" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_header" value="comments" style="rounded=0;html=1;fillColor=#B45309;strokeColor=#B45309;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="comments">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_desc" value="Task discussion and historical authorship" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="comments">
+          <mxGeometry x="9" y="36" width="242" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="user_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="users" target="auth_sessions">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="user_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="users" target="workspace_members">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="workspace_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="workspaces" target="workspace_members">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="workspace_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="workspaces" target="workspace_invitations">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="recipient / inviter (2 FKs)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="users" target="workspace_invitations">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="workspace_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="workspaces" target="projects">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="project + workspace" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="projects" target="project_members">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="workspace + user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="workspace_members" target="project_members">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="project_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="projects" target="tasks">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="optional assignee" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="project_members" target="tasks">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="task_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="tasks" target="comments">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="history" value="Historical account links: users → workspaces.created_by, projects.created_by, tasks.creator_id, comments.author_id. Each reference is mandatory; users may have many records." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="55" y="785" width="1350" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" value="Blue: identity and sessions   |   Teal: workspaces   |   Purple: projects   |   Amber: work items&#10;Every membership is current. Workspace owner: exactly one (service + partial index)." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="55" y="870" width="1350" height="65" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="02-Physical-ERD" name="02 Physical ERD">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1580" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="TaskFlow  |  Physical ERD · PostgreSQL 17" style="text;html=1;fontSize=27;fontStyle=1;fontColor=#0F172A;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1720" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="PK = primary key  •  FK = foreign key  •  UQ = unique  •  ? = nullable  •  All other columns are NOT NULL" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="40" y="74" width="1720" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="45" y="130" width="365" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=2;" vertex="1" parent="auth_sessions">
+          <mxGeometry x="0" y="0" width="365" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions_header" value="auth_sessions" style="rounded=0;html=1;fillColor=#1D4ED8;strokeColor=#1D4ED8;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="auth_sessions">
+          <mxGeometry x="0" y="0" width="365" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions_f0" value="PK   id  ·  UUID" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="auth_sessions">
+          <mxGeometry x="3" y="34" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions_f1" value="FK   user_id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="auth_sessions">
+          <mxGeometry x="3" y="55" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions_f2" value="UQ   refresh_token_hash  ·  VARCHAR(255)" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="auth_sessions">
+          <mxGeometry x="3" y="76" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions_f3" value="—   created_at  ·  TIMESTAMPTZ" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="auth_sessions">
+          <mxGeometry x="3" y="97" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions_f4" value="—   expires_at  ·  TIMESTAMPTZ" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="auth_sessions">
+          <mxGeometry x="3" y="118" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions_f5" value="—   revoked_at  ·  TIMESTAMPTZ ?" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="auth_sessions">
+          <mxGeometry x="3" y="139" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="users" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="45" y="420" width="365" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="users_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=2;" vertex="1" parent="users">
+          <mxGeometry x="0" y="0" width="365" height="166" as="geometry" />
+        </mxCell>
+        <mxCell id="users_header" value="users" style="rounded=0;html=1;fillColor=#1D4ED8;strokeColor=#1D4ED8;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="users">
+          <mxGeometry x="0" y="0" width="365" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="users_f0" value="PK   id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="users">
+          <mxGeometry x="3" y="34" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="users_f1" value="UQ   email  ·  VARCHAR(254)" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="users">
+          <mxGeometry x="3" y="55" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="users_f2" value="—   full_name  ·  VARCHAR(100)" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="users">
+          <mxGeometry x="3" y="76" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="users_f3" value="—   password_hash  ·  VARCHAR(255)" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="users">
+          <mxGeometry x="3" y="97" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="users_f4" value="—   created_at  ·  TIMESTAMPTZ" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="users">
+          <mxGeometry x="3" y="118" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="users_f5" value="—   updated_at  ·  TIMESTAMPTZ" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="users">
+          <mxGeometry x="3" y="139" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="475" y="130" width="365" height="187" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=2;" vertex="1" parent="workspaces">
+          <mxGeometry x="0" y="0" width="365" height="187" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces_header" value="workspaces" style="rounded=0;html=1;fillColor=#0F766E;strokeColor=#0F766E;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="workspaces">
+          <mxGeometry x="0" y="0" width="365" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces_f0" value="PK   id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="workspaces">
+          <mxGeometry x="3" y="34" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces_f1" value="—   name  ·  VARCHAR(100)" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="workspaces">
+          <mxGeometry x="3" y="55" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces_f2" value="—   description  ·  VARCHAR(1000) ?" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="workspaces">
+          <mxGeometry x="3" y="76" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces_f3" value="—   status  ·  VARCHAR(20)" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="workspaces">
+          <mxGeometry x="3" y="97" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces_f4" value="FK   created_by  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="workspaces">
+          <mxGeometry x="3" y="118" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces_f5" value="—   created_at  ·  TIMESTAMPTZ" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="workspaces">
+          <mxGeometry x="3" y="139" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces_f6" value="—   updated_at  ·  TIMESTAMPTZ" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="workspaces">
+          <mxGeometry x="3" y="160" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_members" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="475" y="435" width="365" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_members_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=2;" vertex="1" parent="workspace_members">
+          <mxGeometry x="0" y="0" width="365" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_members_header" value="workspace_members" style="rounded=0;html=1;fillColor=#0F766E;strokeColor=#0F766E;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="workspace_members">
+          <mxGeometry x="0" y="0" width="365" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_members_f0" value="PK/FK   workspace_id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="workspace_members">
+          <mxGeometry x="3" y="34" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_members_f1" value="PK/FK   user_id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="workspace_members">
+          <mxGeometry x="3" y="55" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_members_f2" value="—   role  ·  VARCHAR(20)" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="workspace_members">
+          <mxGeometry x="3" y="76" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_members_f3" value="—   joined_at  ·  TIMESTAMPTZ" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="workspace_members">
+          <mxGeometry x="3" y="97" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="475" y="765" width="365" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=2;" vertex="1" parent="workspace_invitations">
+          <mxGeometry x="0" y="0" width="365" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations_header" value="workspace_invitations" style="rounded=0;html=1;fillColor=#0F766E;strokeColor=#0F766E;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="workspace_invitations">
+          <mxGeometry x="0" y="0" width="365" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations_f0" value="PK   id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="workspace_invitations">
+          <mxGeometry x="3" y="34" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations_f1" value="FK   workspace_id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="workspace_invitations">
+          <mxGeometry x="3" y="55" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations_f2" value="FK   recipient_id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="workspace_invitations">
+          <mxGeometry x="3" y="76" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations_f3" value="FK   invited_by  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="workspace_invitations">
+          <mxGeometry x="3" y="97" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations_f4" value="—   status  ·  VARCHAR(20)" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="workspace_invitations">
+          <mxGeometry x="3" y="118" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations_f5" value="—   created_at  ·  TIMESTAMPTZ" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="workspace_invitations">
+          <mxGeometry x="3" y="139" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations_f6" value="—   expires_at  ·  TIMESTAMPTZ" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="workspace_invitations">
+          <mxGeometry x="3" y="160" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations_f7" value="—   resolved_at  ·  TIMESTAMPTZ ?" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="workspace_invitations">
+          <mxGeometry x="3" y="181" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="projects" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="905" y="130" width="365" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="projects_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;strokeWidth=2;" vertex="1" parent="projects">
+          <mxGeometry x="0" y="0" width="365" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="projects_header" value="projects" style="rounded=0;html=1;fillColor=#7C3AED;strokeColor=#7C3AED;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="projects">
+          <mxGeometry x="0" y="0" width="365" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="projects_f0" value="PK   id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="projects">
+          <mxGeometry x="3" y="34" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="projects_f1" value="FK   workspace_id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="projects">
+          <mxGeometry x="3" y="55" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="projects_f2" value="—   name  ·  VARCHAR(100)" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="projects">
+          <mxGeometry x="3" y="76" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="projects_f3" value="—   description  ·  VARCHAR(2000) ?" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="projects">
+          <mxGeometry x="3" y="97" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="projects_f4" value="—   status  ·  VARCHAR(20)" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="projects">
+          <mxGeometry x="3" y="118" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="projects_f5" value="FK   created_by  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="projects">
+          <mxGeometry x="3" y="139" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="projects_f6" value="—   created_at  ·  TIMESTAMPTZ" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="projects">
+          <mxGeometry x="3" y="160" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="projects_f7" value="—   updated_at  ·  TIMESTAMPTZ" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="projects">
+          <mxGeometry x="3" y="181" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="project_members" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="905" y="475" width="365" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="project_members_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;strokeWidth=2;" vertex="1" parent="project_members">
+          <mxGeometry x="0" y="0" width="365" height="124" as="geometry" />
+        </mxCell>
+        <mxCell id="project_members_header" value="project_members" style="rounded=0;html=1;fillColor=#7C3AED;strokeColor=#7C3AED;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="project_members">
+          <mxGeometry x="0" y="0" width="365" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="project_members_f0" value="PK/FK   project_id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="project_members">
+          <mxGeometry x="3" y="34" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="project_members_f1" value="FK   workspace_id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="project_members">
+          <mxGeometry x="3" y="55" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="project_members_f2" value="PK/FK   user_id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="project_members">
+          <mxGeometry x="3" y="76" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="project_members_f3" value="—   joined_at  ·  TIMESTAMPTZ" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="project_members">
+          <mxGeometry x="3" y="97" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1335" y="130" width="365" height="355" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B45309;strokeWidth=2;" vertex="1" parent="tasks">
+          <mxGeometry x="0" y="0" width="365" height="355" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_header" value="tasks" style="rounded=0;html=1;fillColor=#B45309;strokeColor=#B45309;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="tasks">
+          <mxGeometry x="0" y="0" width="365" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_f0" value="PK   id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="tasks">
+          <mxGeometry x="3" y="34" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_f1" value="FK   project_id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="tasks">
+          <mxGeometry x="3" y="55" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_f2" value="FK   creator_id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="tasks">
+          <mxGeometry x="3" y="76" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_f3" value="FK   assignee_id  ·  BIGINT ?" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="tasks">
+          <mxGeometry x="3" y="97" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_f4" value="—   title  ·  VARCHAR(200)" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="tasks">
+          <mxGeometry x="3" y="118" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_f5" value="—   description  ·  VARCHAR(10000) ?" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="tasks">
+          <mxGeometry x="3" y="139" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_f6" value="—   status  ·  VARCHAR(20)" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="tasks">
+          <mxGeometry x="3" y="160" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_f7" value="—   priority  ·  VARCHAR(20)" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="tasks">
+          <mxGeometry x="3" y="181" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_f8" value="—   start_date  ·  DATE ?" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="tasks">
+          <mxGeometry x="3" y="202" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_f9" value="—   due_date  ·  DATE ?" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="tasks">
+          <mxGeometry x="3" y="223" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_f10" value="—   position  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="tasks">
+          <mxGeometry x="3" y="244" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_f11" value="—   version  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="tasks">
+          <mxGeometry x="3" y="265" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_f12" value="—   created_at  ·  TIMESTAMPTZ" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="tasks">
+          <mxGeometry x="3" y="286" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_f13" value="—   updated_at  ·  TIMESTAMPTZ" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="tasks">
+          <mxGeometry x="3" y="307" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_f14" value="—   deleted_at  ·  TIMESTAMPTZ ?" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="tasks">
+          <mxGeometry x="3" y="328" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="comments" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1335" y="695" width="365" height="187" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B45309;strokeWidth=2;" vertex="1" parent="comments">
+          <mxGeometry x="0" y="0" width="365" height="187" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_header" value="comments" style="rounded=0;html=1;fillColor=#B45309;strokeColor=#B45309;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="comments">
+          <mxGeometry x="0" y="0" width="365" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_f0" value="PK   id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="comments">
+          <mxGeometry x="3" y="34" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_f1" value="FK   task_id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="comments">
+          <mxGeometry x="3" y="55" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_f2" value="FK   author_id  ·  BIGINT" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="comments">
+          <mxGeometry x="3" y="76" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_f3" value="—   content  ·  VARCHAR(5000)" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="comments">
+          <mxGeometry x="3" y="97" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_f4" value="—   created_at  ·  TIMESTAMPTZ" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="comments">
+          <mxGeometry x="3" y="118" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_f5" value="—   updated_at  ·  TIMESTAMPTZ" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="comments">
+          <mxGeometry x="3" y="139" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_f6" value="—   deleted_at  ·  TIMESTAMPTZ ?" style="text;html=1;align=left;spacingLeft=5;verticalAlign=middle;fontSize=12;fontColor=#172554;fillColor=#F1F5F9;strokeColor=none;" vertex="1" parent="comments">
+          <mxGeometry x="3" y="160" width="359" height="21" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="user_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="users" target="auth_sessions">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="user_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="users" target="workspace_members">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="workspace_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="workspaces" target="workspace_members">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="workspace_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="workspaces" target="workspace_invitations">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="recipient / inviter (2 FKs)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="users" target="workspace_invitations">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="workspace_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="workspaces" target="projects">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="project + workspace" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="projects" target="project_members">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="workspace + user" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="workspace_members" target="project_members">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="project_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="projects" target="tasks">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="optional assignee" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="project_members" target="tasks">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="task_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="tasks" target="comments">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="history" value="Additional account FKs (all required): workspaces.created_by, projects.created_by, tasks.creator_id, comments.author_id → users.id." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="45" y="1125" width="1660" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="keys" value="Composite constraints: project_members (project_id,workspace_id) → projects(id,workspace_id); (workspace_id,user_id) → workspace_members. tasks (project_id,assignee_id) → project_members. See schema-design.sql for checks and indexes." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="45" y="1190" width="1660" height="70" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="03-Account-references" name="03 Account references">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="TaskFlow  |  Account references" style="text;html=1;fontSize=27;fontStyle=1;fontColor=#0F172A;align=left;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1400" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="All foreign keys to users shown separately to keep the primary ERD readable." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="40" y="75" width="1380" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="users" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="380" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="users_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=2;" vertex="1" parent="users">
+          <mxGeometry x="0" y="0" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="users_header" value="users" style="rounded=0;html=1;fillColor=#1D4ED8;strokeColor=#1D4ED8;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="users">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="users_desc" value="Account identity and credentials" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="users">
+          <mxGeometry x="9" y="36" width="242" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="130" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=2;" vertex="1" parent="auth_sessions">
+          <mxGeometry x="0" y="0" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions_header" value="auth_sessions" style="rounded=0;html=1;fillColor=#1D4ED8;strokeColor=#1D4ED8;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="auth_sessions">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="auth_sessions_desc" value="Refresh session and immediate revocation" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="auth_sessions">
+          <mxGeometry x="9" y="36" width="242" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_members" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="380" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_members_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=2;" vertex="1" parent="workspace_members">
+          <mxGeometry x="0" y="0" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_members_header" value="workspace_members" style="rounded=0;html=1;fillColor=#0F766E;strokeColor=#0F766E;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="workspace_members">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_members_desc" value="Current workspace membership and role" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="workspace_members">
+          <mxGeometry x="9" y="36" width="242" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="60" y="630" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=2;" vertex="1" parent="workspace_invitations">
+          <mxGeometry x="0" y="0" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations_header" value="workspace_invitations" style="rounded=0;html=1;fillColor=#0F766E;strokeColor=#0F766E;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="workspace_invitations">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="workspace_invitations_desc" value="Invitation lifecycle for existing registered accounts" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="workspace_invitations">
+          <mxGeometry x="9" y="36" width="242" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="140" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=2;" vertex="1" parent="workspaces">
+          <mxGeometry x="0" y="0" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces_header" value="workspaces" style="rounded=0;html=1;fillColor=#0F766E;strokeColor=#0F766E;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="workspaces">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="workspaces_desc" value="Tenant and collaboration boundary" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="workspaces">
+          <mxGeometry x="9" y="36" width="242" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="projects" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="140" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="projects_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;strokeWidth=2;" vertex="1" parent="projects">
+          <mxGeometry x="0" y="0" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="projects_header" value="projects" style="rounded=0;html=1;fillColor=#7C3AED;strokeColor=#7C3AED;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="projects">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="projects_desc" value="Project within a workspace" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="projects">
+          <mxGeometry x="9" y="36" width="242" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="380" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B45309;strokeWidth=2;" vertex="1" parent="tasks">
+          <mxGeometry x="0" y="0" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_header" value="tasks" style="rounded=0;html=1;fillColor=#B45309;strokeColor=#B45309;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="tasks">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks_desc" value="Work item and Kanban placement" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="tasks">
+          <mxGeometry x="9" y="36" width="242" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="comments" value="" style="group;html=1;" vertex="1" parent="1">
+          <mxGeometry x="1160" y="630" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_bg" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B45309;strokeWidth=2;" vertex="1" parent="comments">
+          <mxGeometry x="0" y="0" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_header" value="comments" style="rounded=0;html=1;fillColor=#B45309;strokeColor=#B45309;fontColor=#FFFFFF;fontSize=16;fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="comments">
+          <mxGeometry x="0" y="0" width="260" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="comments_desc" value="Task discussion and historical authorship" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="comments">
+          <mxGeometry x="9" y="36" width="242" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e0" value="user_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="users" target="auth_sessions">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="user_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="users" target="workspace_members">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="recipient / inviter (2 FKs)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="users" target="workspace_invitations">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="created_by" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="users" target="workspaces">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="created_by" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="users" target="projects">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="creator_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="users" target="tasks">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="author_id" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;startArrow=ERone;endArrow=ERzeroToMany;startFill=0;endFill=0;strokeColor=#64748B;strokeWidth=1.5;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="users" target="comments">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="notes" value="An invitation has two independent user foreign keys (recipient_id and invited_by). Project members reference users indirectly through workspace_members." style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fontSize=14;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="60" y="780" width="1360" height="70" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
