@@ -14,5 +14,8 @@ public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember
         """)
     List<WorkspaceMember> findMine(@Param("userId") Long userId);
 
+    @Query("select count(m) > 0 from WorkspaceMember m where m.id.workspaceId = :workspaceId and m.id.userId = :userId")
+    boolean existsInWorkspace(@Param("workspaceId") Long workspaceId, @Param("userId") Long userId);
+
     List<WorkspaceMember> findAllByIdWorkspaceIdOrderByIdUserIdAsc(Long workspaceId);
 }

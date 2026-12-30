@@ -15,7 +15,8 @@ public interface WorkspaceRepository extends JpaRepository<Workspace, Long> {
     @Modifying
     @Query(value = """
         update workspace_invitations
-        set status = 'CANCELED', resolved_at = greatest(current_timestamp, created_at)
+        set status = case when expires_at <= statement_timestamp() then 'EXPIRED' else 'CANCELED' end,
+            resolved_at = greatest(statement_timestamp(), created_at)
         where workspace_id = :workspaceId and status = 'PENDING'
         """, nativeQuery = true)
     int cancelPendingInvitations(@Param("workspaceId") Long workspaceId);
