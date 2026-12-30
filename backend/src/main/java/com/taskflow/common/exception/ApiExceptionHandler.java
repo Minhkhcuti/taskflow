@@ -2,6 +2,8 @@
 package com.taskflow.common.exception;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.dao.OptimisticLockingFailureException;
+import jakarta.persistence.OptimisticLockException;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +19,14 @@ public class ApiExceptionHandler {
     public ProblemDetail handleStatus(ResponseStatusException exception) {
         return ProblemDetail.forStatusAndDetail(exception.getStatusCode(),
                 exception.getReason() == null ? "Request failed" : exception.getReason());
+    }
+
+    @ExceptionHandler({OptimisticLockingFailureException.class, OptimisticLockException.class})
+    public ProblemDetail handleStaleUpdate(Exception exception) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                "Resource version changed; reload and retry");
+        problem.setProperty("code", "VERSION_CONFLICT");
+        return problem;
     }
 
     @ExceptionHandler(DuplicateEmailException.class)

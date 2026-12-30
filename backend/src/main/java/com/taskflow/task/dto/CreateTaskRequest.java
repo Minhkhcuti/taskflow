@@ -1,0 +1,12 @@
+package com.taskflow.task.dto;
+
+import jakarta.validation.constraints.*;
+import java.time.LocalDate;
+
+public record CreateTaskRequest(
+        @NotBlank @Size(max = 200) String title,
+        @Size(max = 10000) String description,
+        @Pattern(regexp = "BACKLOG|TODO|IN_PROGRESS|IN_REVIEW|DONE") String status,
+        @Pattern(regexp = "LOW|MEDIUM|HIGH|URGENT") String priority,
+        LocalDate startDate, LocalDate dueDate, @Positive Long assigneeId
+) implements StrictTaskRequest {}
