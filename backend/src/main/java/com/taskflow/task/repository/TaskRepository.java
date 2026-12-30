@@ -13,6 +13,8 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
 
     Optional<Task> findByIdAndDeletedAtIsNull(Long id);
 
+    List<Task> findAllByProjectIdAndDeletedAtIsNullOrderByPositionAscIdAsc(Long projectId);
+
     List<Task> findAllByProjectIdAndStatusAndDeletedAtIsNullOrderByPositionAscIdAsc(
             Long projectId, TaskStatus status);
 }

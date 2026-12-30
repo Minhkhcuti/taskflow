@@ -14,6 +14,13 @@ public interface AuthSessionRepository extends JpaRepository<AuthSession, UUID> 
     @Query("select s from AuthSession s where s.refreshTokenHash = :hash")
     Optional<AuthSession> findByHashForUpdate(@Param("hash") String hash);
 
+    @Modifying
+    @Query("""
+        update AuthSession s set s.revokedAt = case when s.createdAt > :now then s.createdAt else :now end
+        where s.userId = :userId and s.revokedAt is null
+        """)
+    int revokeAllForUser(@Param("userId") Long userId, @Param("now") Instant now);
+
     boolean existsByIdAndUserIdAndRevokedAtIsNullAndExpiresAtAfter(
             UUID id, Long userId, Instant now);
 }

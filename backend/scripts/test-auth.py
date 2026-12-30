@@ -1,6 +1,6 @@
 # Run on a local development database. Creates a disposable test user and sessions.
-import json,urllib.request,urllib.error,uuid,concurrent.futures
-base='http://127.0.0.1:8080/api/v1'
+import json,urllib.request,urllib.error,uuid,concurrent.futures,os
+base=os.environ.get('TASKFLOW_API','http://127.0.0.1:8080/api/v1')
 def req(endpoint, status=200, body=None, token=None,cookie=None,post=False,guard=True,origin=None):
  h={}
  if guard:h['X-TaskFlow-CSRF']='1'
