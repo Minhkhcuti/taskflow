@@ -1,0 +1,34 @@
+package com.taskflow.workspace.entity;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
+import java.io.Serializable;
+import java.util.Objects;
+
+@Embeddable
+public class WorkspaceMemberId implements Serializable {
+    @Column(name = "workspace_id", nullable = false)
+    private Long workspaceId;
+
+    @Column(name = "user_id", nullable = false)
+    private Long userId;
+
+    protected WorkspaceMemberId() {}
+
+    public WorkspaceMemberId(Long workspaceId, Long userId) {
+        this.workspaceId = workspaceId;
+        this.userId = userId;
+    }
+
+    public Long getWorkspaceId() { return workspaceId; }
+    public Long getUserId() { return userId; }
+
+    @Override
+    public boolean equals(Object other) {
+        if (!(other instanceof WorkspaceMemberId id)) return false;
+        return Objects.equals(workspaceId, id.workspaceId) && Objects.equals(userId, id.userId);
+    }
+
+    @Override
+    public int hashCode() { return Objects.hash(workspaceId, userId); }
+}
