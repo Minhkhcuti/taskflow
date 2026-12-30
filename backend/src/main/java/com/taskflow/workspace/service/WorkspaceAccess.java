@@ -19,7 +19,7 @@ public class WorkspaceAccess {
     // Call in a transaction. Lock the workspace first for every write, then read role.
     public WorkspaceMember forWrite(Long workspaceId, Long userId) {
         // Reject outsiders before taking the lock; still re-check after obtaining it.
-        if (!members.existsById(new WorkspaceMemberId(workspaceId, userId))) {
+        if (!members.existsInWorkspace(workspaceId, userId)) {
             throw notFound();
         }
         workspaces.findForUpdate(workspaceId).orElseThrow(WorkspaceAccess::notFound);
