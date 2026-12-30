@@ -49,6 +49,10 @@ public class User {
         this.updatedAt = Instant.now();
     }
 
+    public void updateFullName(String fullName) { this.fullName = fullName; }
+
+    public void changePasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+
     public Long getId() {
         return id;
     }
