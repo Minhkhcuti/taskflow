@@ -20,3 +20,9 @@ spring:
 
 server:
   port: 8080
+
+taskflow:
+  auth:
+    jwt-secret: "${JWT_SECRET}"
+    cookie-secure: ${AUTH_COOKIE_SECURE:true}
+    allowed-origin: "${AUTH_ORIGIN:http://localhost:5173}"
