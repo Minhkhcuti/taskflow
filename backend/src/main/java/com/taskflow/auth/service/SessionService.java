@@ -39,7 +39,7 @@ public class SessionService {
 
     @Transactional
     public Result login(LoginRequest request) {
-        var account = users.findByEmail(request.email());
+        var account = users.findByEmailForUpdate(request.email());
         String hash = account.map(u -> u.getPasswordHash()).orElse(dummyHash);
         if (!passwords.matches(request.password(), hash) || account.isEmpty()) {
             throw unauthorized();

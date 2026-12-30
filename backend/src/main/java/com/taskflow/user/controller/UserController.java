@@ -1,25 +1,44 @@
 package com.taskflow.user.controller;
 
-import com.taskflow.user.repository.UserRepository;
+import com.taskflow.user.dto.*;
+import com.taskflow.user.service.AccountService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
-import java.time.Instant;
+import java.time.Duration;
 
 @RestController
 @RequestMapping("/api/v1/users")
 public class UserController {
-    private final UserRepository users;
-    public UserController(UserRepository users) { this.users = users; }
+    private final AccountService service;
+    private final boolean secure;
 
-    public record Profile(Long id, String fullName, String email, Instant createdAt) {}
+    public UserController(AccountService service, @Value("${taskflow.auth.cookie-secure}") boolean secure) {
+        this.service = service;
+        this.secure = secure;
+    }
 
     @GetMapping("/me")
-    public Profile me(@AuthenticationPrincipal Jwt jwt) {
-        var user = users.findById(Long.valueOf(jwt.getSubject()))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
-        return new Profile(user.getId(), user.getFullName(), user.getEmail(), user.getCreatedAt());
+    public ProfileResponse me(@AuthenticationPrincipal Jwt jwt) {
+        return service.get(Long.valueOf(jwt.getSubject()));
+    }
+
+    @PutMapping("/me")
+    public ProfileResponse update(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody UpdateProfileRequest request) {
+        return service.update(Long.valueOf(jwt.getSubject()), request);
+    }
+
+    @PutMapping("/me/password")
+    public ResponseEntity<Void> password(@AuthenticationPrincipal Jwt jwt,
+                                         @Valid @RequestBody ChangePasswordRequest request) {
+        service.changePassword(Long.valueOf(jwt.getSubject()), request);
+        // All server sessions are revoked, including the current session. Clear browser cookie too.
+        ResponseCookie expired = ResponseCookie.from("taskflow_refresh", "")
+                .httpOnly(true).secure(secure).sameSite("Strict").path("/api/v1/auth")
+                .maxAge(Duration.ZERO).build();
+        return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, expired.toString()).build();
     }
 }
