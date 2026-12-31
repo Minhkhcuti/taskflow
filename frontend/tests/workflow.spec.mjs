@@ -10,6 +10,7 @@ async function signup(page, fullName) {
   const email = randomUUID() + '@example.com',
     password = 'Test!' + randomUUID()
   await page.goto('/')
+  await page.getByRole('button',{name:'Dây kéo đèn'}).click()
   await button(page, 'Đăng ký').click()
   for (const [key, value] of Object.entries({ fullName, email, password, confirm: password }))
     await page.locator('[name="' + key + '"]').fill(value)

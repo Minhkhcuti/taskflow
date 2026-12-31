@@ -25,6 +25,7 @@ test('password recovery, validation, resend, and return to sign-in', async ({pag
     return route.fulfill({status:404,json:{detail:'Not found'}})
   })
   await page.goto('/')
+  await page.getByRole('button',{name:'Dây kéo đèn'}).click()
   await page.locator('[name=email]').fill('recovery@example.com')
   await page.getByRole('button',{name:'Quên mật khẩu?'}).click()
   await expect(page.locator('[name=recoveryEmail]')).toHaveValue('recovery@example.com')
