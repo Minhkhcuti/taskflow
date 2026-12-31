@@ -66,6 +66,35 @@ final class VerificationEmailContent {
             """.replace("__OTP__", code);
     }
 
+    static String resetText(String code) {
+        validate(code);
+        return """
+            TaskFlow — Đặt lại mật khẩu
+
+            Mã đặt lại mật khẩu của bạn: %s
+
+            Nhập mã này trên màn hình khôi phục mật khẩu TaskFlow.
+            Mã có hiệu lực trong 10 phút và chỉ sử dụng một lần.
+            Sau khi đổi mật khẩu, tất cả phiên đăng nhập cũ sẽ hết hiệu lực.
+
+            Không chia sẻ mã. Nếu bạn không yêu cầu đặt lại mật khẩu,
+            hãy bỏ qua email này. Mật khẩu hiện tại của bạn chưa bị thay đổi.
+
+            Đội ngũ TaskFlow
+            """.formatted(code);
+    }
+
+    static String resetHtml(String code) {
+        return html(code)
+            .replace("Xác thực email | TaskFlow", "Đặt lại mật khẩu | TaskFlow")
+            .replace("Xác thực địa chỉ email", "Đặt lại mật khẩu")
+            .replace("Chào bạn! Nhập mã bên dưới vào trang đăng ký TaskFlow để hoàn tất tạo tài khoản.",
+                "Chào bạn! Nhập mã bên dưới vào màn hình khôi phục mật khẩu TaskFlow. Sau khi đổi mật khẩu, tất cả phiên đăng nhập cũ sẽ hết hiệu lực.")
+            .replace("MÃ XÁC THỰC CỦA BẠN", "MÃ ĐẶT LẠI MẬT KHẨU")
+            .replace("Nếu bạn không yêu cầu đăng ký, hãy bỏ qua email này.",
+                "Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này. Mật khẩu hiện tại của bạn chưa bị thay đổi.");
+    }
+
     private static void validate(String code) {
         if (code == null || !code.matches("[0-9]{6}")) {
             throw new IllegalArgumentException("Invalid verification code format");

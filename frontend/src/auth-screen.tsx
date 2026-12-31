@@ -4,6 +4,7 @@ import { session, ApiError } from './api'
 import { Brand, Secret, Submit, form, useAction } from './ui'
 import type { Me } from './model'
 import { OtpInput, emptyOtp } from './otp-input'
+import { PasswordRecovery } from './password-recovery'
 import './auth-screen.css'
 
 type GoogleApi = {
@@ -59,6 +60,9 @@ function GoogleButton({clientId, onCredential, disabled}: {
 type Draft={fullName:string;email:string;password:string}
 export function Login({enter}:{enter:(me:Me)=>void}) {
   const [register,setRegister]=useState(false)
+  const [recoverEmail,setRecoverEmail]=useState<string>()
+  const [loginEmail,setLoginEmail]=useState('')
+  const [recovered,setRecovered]=useState(false)
   const [draft,setDraft]=useState<Draft>()
   const [seconds,setSeconds]=useState(0)
   const resendDeadline=useRef(0)
@@ -67,7 +71,7 @@ export function Login({enter}:{enter:(me:Me)=>void}) {
   const [otpReset,setOtpReset]=useState(0)
   const otpComplete=otp.every(d=>/^[0-9]$/.test(d))
   function resetOtp() { setOtp(emptyOtp());setOtpReset(k=>k+1) }
-  const [options,setOptions]=useState<{emailRegistrationEnabled:boolean;googleClientId:string}>()
+  const [options,setOptions]=useState<{emailRegistrationEnabled:boolean;googleClientId:string;passwordResetEnabled:boolean}>()
   const [credential,setCredential]=useState('')
   const [linking,setLinking]=useState(false)
   const [googleKey,setGoogleKey]=useState(0)
@@ -114,11 +118,16 @@ export function Login({enter}:{enter:(me:Me)=>void}) {
   }
   return <main className="login"><div className="auth glass">
     <Brand/>
-    {linking ? <>
+    {recoverEmail!==undefined ? <PasswordRecovery initialEmail={recoverEmail}
+      available={options?.passwordResetEnabled}
+      onBack={(email,changed)=>{setRecoverEmail(undefined);setLoginEmail(email);setRecovered(changed);
+        setLinking(false);setCredential('');setRegister(false);setGoogleKey(k=>k+1);a.clear()}}/>
+    :linking ? <>
       <div className="authStepIcon"><ShieldCheck/></div>
       <h1>Liên kết Google</h1><p>Email này đã có tài khoản TaskFlow. Nhập mật khẩu hiện tại để xác nhận quyền sở hữu.</p>
       <form key="google-link" onSubmit={e=>{const {password}=form(e);googleLogin(credential,password)}}>
         <Secret current/>
+        <button type="button" className="link authForgot" disabled={a.busy} onClick={()=>{a.clear();setRecoverEmail('')}}>Quên mật khẩu?</button>
         {a.problem}
         <Submit busy={a.busy}>Xác nhận liên kết <ArrowRight/></Submit>
       </form>
@@ -144,17 +153,20 @@ export function Login({enter}:{enter:(me:Me)=>void}) {
         <GoogleButton key={googleKey} clientId={options.googleClientId} onCredential={value=>googleLogin(value)} disabled={a.busy}/>
         <div className="authDivider"><span/>hoặc dùng email<span/></div>
       </>}
+      {!register&&recovered&&<div className="authRecoveryNotice" role="status"><ShieldCheck size={18}/> Mật khẩu đã được cập nhật. Đăng nhập bằng mật khẩu mới.</div>}
       <form key={register ? "register" : "login"} onSubmit={submit}>
         {register&&<label>Họ và tên<input name="fullName" autoComplete="name" placeholder="Nguyễn Minh An" required minLength={2} maxLength={100}/></label>}
-        <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="ban@example.com"/></label>
+        <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} placeholder="ban@example.com" defaultValue={register?undefined:loginEmail} /></label>
         <Secret current={!register}/>
+        {!register&&<button type="button" className="link authForgot" disabled={a.busy}
+          onClick={e=>{const email=new FormData(e.currentTarget.form!).get('email');a.clear();setRecovered(false);setRecoverEmail(String(email??''))}}>Quên mật khẩu?</button>}
         {register&&<Secret name="confirm" label="Nhập lại mật khẩu"/>}
         {register&&options&&!options.emailRegistrationEnabled&&<p className="authWarning">Máy chủ chưa cấu hình gửi email. Đăng ký email tạm thời chưa khả dụng.</p>}
         {a.problem}
         <Submit busy={a.busy} disabled={register && options?.emailRegistrationEnabled===false}>{register?'Gửi mã xác thực':'Đăng nhập'} <ArrowRight/></Submit>
       </form>
       <div className="loginSwitch">{register?'Đã có tài khoản?':'Chưa có tài khoản?'}{' '}
-        <button className="link" disabled={a.busy} onClick={()=>{a.clear();setRegister(!register)}}>{register?'Đăng nhập':'Đăng ký'}</button>
+        <button className="link" disabled={a.busy} onClick={()=>{a.clear();setRecovered(false);setRegister(!register)}}>{register?'Đăng nhập':'Đăng ký'}</button>
       </div>
     </>}
   </div></main>
