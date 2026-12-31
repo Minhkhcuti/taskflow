@@ -26,6 +26,9 @@ import {
   AlignLeft,
   CheckCircle2,
   UserRoundPlus,
+  CalendarDays,
+  CalendarRange,
+  ChartGantt,
 } from 'lucide-react'
 import { api, cache, useData } from './api'
 import {
@@ -56,6 +59,8 @@ import {
 } from './ui'
 import { Details, Editor, Options } from './tasks'
 import { AddProjectMembers, Person } from './project-members'
+import { Schedule } from './schedule'
+import { currentDay, validDay, type ScheduleView, type CalendarMode } from './schedule-dates'
 
 type Move = (t: Task, status: Status, index: number) => void
 type Open = (id: number) => void
@@ -325,8 +330,27 @@ export function ProjectView({ project: p }: { project: Project }) {
   const { base, w } = useSpace()
   const [params, set] = useSearchParams()
   const id = Number(params.get('task'))
-  const list = params.get('view') === 'list'
-  const [create, newTask] = useState<Status>()
+  const rawView = params.get('view')
+  const view = rawView === 'list' || rawView === 'calendar' || rawView === 'timeline' || rawView === 'gantt' ? rawView : 'board'
+  const list = view === 'list'
+  const calendarDay = params.get('date')
+  const day = validDay(calendarDay) ? calendarDay : currentDay()
+  const periodMode = params.get('period')
+  const mode:CalendarMode = periodMode==='day'||periodMode==='week'?periodMode:'month'
+  const ganttWeeks = params.get('weeks')==='2'?2:4
+  function changeScheduleOption(key:string,value:string) {
+    const next=new URLSearchParams(params)
+    next.set(key,value)
+    set(next,{replace:true,preventScrollReset:true})
+  }
+  const [create, setCreate] = useState<{status:Status;date?:string}>()
+  function newTask(status?:Status, date?:string) { setCreate(status ? {status,date} : undefined) }
+  function changeDay(date:string) {
+    if(!validDay(date)) return
+    const next=new URLSearchParams(params)
+    next.set('date',date)
+    set(next,{replace:true,preventScrollReset:true})
+  }
   const [showMembers, setShowMembers] = useState(false)
   const [filters, toggle] = useState(false),
     [priority, prio] = useState(''),
@@ -367,11 +391,11 @@ export function ProjectView({ project: p }: { project: Project }) {
     (!term || [t.title, t.description].some((s) => s?.toLowerCase().includes(term.toLowerCase())))
   const uri = path + '/tasks?' + query.toString()
   const clearFilters = () => { choose(''); prio(''); pick(''); search(''); apply('') }
-  const switchView = (nextList: boolean) => {
+  const switchView = (nextView: 'board'|'list'|ScheduleView) => {
     const next = new URLSearchParams(params)
-    if (nextList) next.set('view', 'list')
+    if (nextView !== 'board') next.set('view',nextView)
     else next.delete('view')
-    set(next)
+    set(next,{preventScrollReset:true})
   }
   const reload = useAction()
   return (
@@ -411,15 +435,16 @@ export function ProjectView({ project: p }: { project: Project }) {
         </div>
       )}
       <div className="filters boardTools">
-        <div className="segments glass">
-          <button aria-pressed={!list} onClick={() => switchView(false)}>
-            <Columns3 />
-            Bảng
-          </button>
-          <button aria-pressed={list} onClick={() => switchView(true)}>
-            <List />
-            Danh sách
-          </button>
+        <div className="segments glass project-view-tabs" aria-label="Chế độ xem dự án">
+          {([
+            ['board','Bảng',Columns3],
+            ['list','Danh sách',List],
+            ['calendar','Lịch',CalendarDays],
+            ['timeline','Timeline',CalendarRange],
+            ['gantt','Gantt',ChartGantt],
+          ] as const).map(([key,label,Icon])=><button key={key} type="button" aria-pressed={view===key} onClick={()=>switchView(key)}>
+            <Icon size={17}/>{label}
+          </button>)}
         </div>
         <span className="grow" />
         <label className="q glass">
@@ -519,7 +544,10 @@ export function ProjectView({ project: p }: { project: Project }) {
         <TaskList key={uri} path={uri} members={people} open={open} />
       ) : board.error ? (
         <Problem error={board.error} retry={board.refetch} />
-      ) : board.data ? (
+      ) : board.data ? view !== 'board' ? (
+        <Schedule view={view} tasks={board.data.columns.flatMap(c=>c.tasks).filter(match)} members={people}
+          day={day} mode={mode} ganttWeeks={ganttWeeks} changeMode={m=>changeScheduleOption('period',m)} changeWeeks={n=>changeScheduleOption('weeks',String(n))} changeDay={changeDay} open={open} create={locked?undefined:d=>newTask('TODO',d)}/>
+      ) : (
         <Kanban
           board={board.data}
           members={people}
@@ -545,7 +573,8 @@ export function ProjectView({ project: p }: { project: Project }) {
           <Editor
             members={people}
             pid={p.id}
-            initial={create}
+            initial={create.status}
+            initialDate={create.date}
             saved={() => newTask(undefined)}
             close={() => newTask(undefined)}
           />

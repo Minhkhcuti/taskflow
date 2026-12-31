@@ -42,6 +42,7 @@ export function Options({ values }: { values: Record<string, string> }) {
 export function Editor({
   pid,
   initial,
+  initialDate,
   members,
   task,
   close,
@@ -49,6 +50,7 @@ export function Editor({
 }: {
   pid: number
   initial?: Status
+  initialDate?: string
   members: Member[]
   task?: Task
   close: () => void
@@ -56,7 +58,7 @@ export function Editor({
 }) {
   const { w } = useSpace()
   const a = useAction()
-  const [start, set] = useState(task?.startDate || '')
+  const [start, set] = useState(task ? task.startDate || '' : initialDate || '')
   const [assignee, setAssignee] = useState('')
   const [adding, setAdding] = useState(false)
   const [addingBusy, setAddingBusy] = useState(false)
@@ -132,7 +134,7 @@ export function Editor({
             type="date"
             name="dueDate"
             min={start || undefined}
-            defaultValue={task?.dueDate || ''}
+            defaultValue={task ? task.dueDate || '' : initialDate || ''}
           />
         </label>
       </div>
