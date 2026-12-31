@@ -9,7 +9,6 @@ import {
   Crown,
   LogOut,
   Pencil,
-  Plus,
   Send,
   UserRoundPlus,
   UserRoundMinus,
@@ -42,6 +41,7 @@ import {
   refreshAll,
 } from './ui'
 import { EntityForm } from './entity-form'
+import { AddProjectMembers } from './project-members'
 import { GlassQualityControl } from './glass-quality'
 
 export function Account({ me }: { me: Me }) {
@@ -240,16 +240,6 @@ function Members({ p }: { p?: Project }) {
   const path = (p ? '/projects/' + p.id : '/workspaces/' + w.id) + '/members'
   const list = useData<Member[]>(path)
   const edit = writable(w) && (!p || p.status === 'ACTIVE')
-  const candidates = useData<Member[]>('/workspaces/' + w.id + '/members', !!p && edit)
-  const a = useAction()
-  const possible = candidates.data?.filter((m) => !list.data?.some((x) => x.userId === m.userId))
-  function add(e: FormEvent<HTMLFormElement>) {
-    const { userId } = form(e)
-    a.run(async () => {
-      await api(path, 'POST', { userId: Number(userId) })
-      await refreshAll()
-    })
-  }
   return (
     <section className="glass panel">
       <h2>
@@ -257,30 +247,7 @@ function Members({ p }: { p?: Project }) {
         <span className="pill">{list.data?.length || 0}</span>
       </h2>
       {p && <p>Chỉ những người có tên trong danh sách dự án mới nhận được việc.</p>}
-      {p && edit && (
-        <>
-          <Problem error={candidates.error} retry={candidates.refetch} />
-          {!!possible?.length && (
-            <form className="inline" onSubmit={add}>
-              <select aria-label="Thành viên không gian" name="userId" required defaultValue="">
-                <option disabled value="">
-                  Chọn người trong không gian
-                </option>
-                {possible.map((m) => (
-                  <option key={m.userId} value={m.userId}>
-                    {m.fullName}
-                  </option>
-                ))}
-              </select>
-              <Submit busy={a.busy}>
-                <Plus />
-                Thêm vào dự án
-              </Submit>
-            </form>
-          )}
-          {a.problem}
-        </>
-      )}
+      {p && edit && list.data && <AddProjectMembers pid={p.id} wid={w.id} members={list.data}/>}
       {list.error ? (
         <Problem error={list.error} retry={list.refetch} />
       ) : !list.data ? (

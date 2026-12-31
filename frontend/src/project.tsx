@@ -25,6 +25,7 @@ import {
   Archive,
   AlignLeft,
   CheckCircle2,
+  UserRoundPlus,
 } from 'lucide-react'
 import { api, cache, useData } from './api'
 import {
@@ -37,6 +38,7 @@ import {
   states,
   priorities,
   byId,
+  writable,
 } from './model'
 import { useSpace } from './context'
 import {
@@ -53,6 +55,7 @@ import {
   useAction,
 } from './ui'
 import { Details, Editor, Options } from './tasks'
+import { AddProjectMembers, Person } from './project-members'
 
 type Move = (t: Task, status: Status, index: number) => void
 type Open = (id: number) => void
@@ -85,15 +88,14 @@ function Column({
           </button>
         )}
       </header>
+      {size === 0 && <div className="kanbanEmpty">Chưa có công việc</div>}
       {children}
       {create ? (
         <button className="addTask" onClick={create}>
           <Plus />
           Thêm việc
         </button>
-      ) : (
-        !size && <small className="addTask">Chưa có việc</small>
-      )}
+      ) : null}
     </section>
   )
 }
@@ -322,6 +324,7 @@ export function ProjectView({ project: p }: { project: Project }) {
   const id = Number(params.get('task'))
   const list = params.get('view') === 'list'
   const [create, newTask] = useState<Status>()
+  const [showMembers, setShowMembers] = useState(false)
   const [filters, toggle] = useState(false),
     [priority, prio] = useState(''),
     [person, pick] = useState(''),
@@ -360,6 +363,13 @@ export function ProjectView({ project: p }: { project: Project }) {
     (!person || (person === 'none' ? !t.assigneeId : String(t.assigneeId) === person)) &&
     (!term || [t.title, t.description].some((s) => s?.toLowerCase().includes(term.toLowerCase())))
   const uri = path + '/tasks?' + query.toString()
+  const clearFilters = () => { choose(''); prio(''); pick(''); search(''); apply('') }
+  const switchView = (nextList: boolean) => {
+    const next = new URLSearchParams(params)
+    if (nextList) next.set('view', 'list')
+    else next.delete('view')
+    set(next)
+  }
   const reload = useAction()
   return (
     <div className="projectView">
@@ -369,17 +379,13 @@ export function ProjectView({ project: p }: { project: Project }) {
           {p.description && <p title={p.description}>{p.description}</p>}
         </div>
         <div className="row projectActions">
-          <Link
-            to={settings}
-            title="Thành viên dự án"
-            aria-label="Thành viên dự án"
-            className="stack"
-          >
-            {people.slice(0, 4).map((m) => (
-              <Avatar name={m.fullName} key={m.userId} id={m.userId} />
-            ))}
-            {people.length > 4 && <span>+{people.length - 4}</span>}
-          </Link>
+          <button type="button" className="soft glass project-member-count" aria-label="Thành viên dự án" onClick={()=>setShowMembers(true)}>
+            <span className="stack">
+              {people.slice(0, 3).map(m=><Avatar name={m.fullName} key={m.userId} id={m.userId}/>)}
+            </span>
+            <span className="member-number">{members.data ? people.length : '…'} thành viên</span>
+          </button>
+          {writable(w) && !locked && <button type="button" className="soft glass" title="Thêm thành viên dự án" onClick={()=>setShowMembers(true)}><UserRoundPlus size={17}/> Thêm thành viên</button>}
           <Link
             to={settings}
             className="icon glass"
@@ -403,11 +409,11 @@ export function ProjectView({ project: p }: { project: Project }) {
       )}
       <div className="filters boardTools">
         <div className="segments glass">
-          <button aria-pressed={!list} onClick={() => set({})}>
+          <button aria-pressed={!list} onClick={() => switchView(false)}>
             <Columns3 />
             Bảng
           </button>
-          <button aria-pressed={list} onClick={() => set({ view: 'list' })}>
+          <button aria-pressed={list} onClick={() => switchView(true)}>
             <List />
             Danh sách
           </button>
@@ -446,6 +452,12 @@ export function ProjectView({ project: p }: { project: Project }) {
           <RefreshCw className={reload.busy ? 'spin' : ''} />
         </button>
       </div>
+      {filtered && !filters && (
+        <div className="boardActiveFilters" role="status">
+          <span>Đang lọc công việc</span>
+          <button className="link" onClick={clearFilters}>Xóa lọc</button>
+        </div>
+      )}
       {filters && (
         <div className="filters subFilters glass">
           <select
@@ -493,13 +505,7 @@ export function ProjectView({ project: p }: { project: Project }) {
           )}
           <button
             className="link"
-            onClick={() => {
-              choose('')
-              prio('')
-              pick('')
-              search('')
-              apply('')
-            }}
+            onClick={clearFilters}
           >
             Xóa lọc
           </button>
@@ -522,6 +528,15 @@ export function ProjectView({ project: p }: { project: Project }) {
       ) : (
         <Loading />
       )}
+      {showMembers && <Modal title="Thành viên dự án" close={()=>setShowMembers(false)}>
+        <Problem error={members.error} retry={members.refetch}/>
+        {members.isPending ? <Loading/> : <div className="member-dialog-list">
+          {people.map(m=><div className="member-option" key={m.userId}><Person member={m}/></div>)}
+          {!people.length && <p>Chưa có thành viên dự án.</p>}
+        </div>}
+        {writable(w) && !locked && members.data && <AddProjectMembers pid={p.id} wid={w.id} members={people}/>}
+        <Link to={settings} onClick={()=>setShowMembers(false)} className="link">Quản lý thành viên trong cài đặt dự án</Link>
+      </Modal>}
       {create && (
         <Modal title="Tạo công việc" close={() => newTask(undefined)}>
           <Editor
