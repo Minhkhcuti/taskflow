@@ -525,3 +525,37 @@ a.dashMetric:focus-visible {outline-offset:-3px}
     backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--pane);
   }
 }
+
+/* Kanban surfaces share the workspace material without a blur on every card. */
+.dashboardShell .projectView .heading {gap:18px;align-items:flex-start;margin-bottom:23px}
+.dashboardShell .projectTitle h1 {font-size:clamp(25px,2.4vw,34px);letter-spacing:-.04em}
+.dashboardShell .projectTitle p {color:var(--muted);line-height:1.5}
+.dashboardShell .projectActions {gap:9px;flex-wrap:wrap}
+.dashboardShell .boardTools {padding:12px;border:1px solid var(--glass-rim);border-radius:17px;background:var(--glass-surface);box-shadow:var(--glass-shadow);gap:9px}
+.dashboardShell .boardTools .segments {border-radius:12px;background:var(--glass-field);box-shadow:none}
+.dashboardShell .boardTools .segments button {min-height:40px;border-radius:9px}
+.dashboardShell .boardTools .q {border-radius:12px;background:var(--glass-field);box-shadow:none}
+.dashboardShell .boardTools .soft,.dashboardShell .boardTools .icon {min-height:40px}
+.dashboardShell .subFilters {padding:12px;border-radius:15px;background:var(--glass-surface);border-color:var(--glass-rim)}
+.dashboardShell .boardActiveFilters {display:flex;align-items:center;justify-content:flex-end;gap:12px;color:var(--muted);font-size:12px}
+.dashboardShell .boardActiveFilters .link {min-height:34px}
+.dashboardShell .kanban {gap:12px;padding:8px 2px 20px;overscroll-behavior-inline:contain}
+.dashboardShell .column {min-width:0;padding:0 10px 12px;border:1px solid var(--glass-rim);border-radius:19px;background:var(--glass-surface);box-shadow:var(--glass-shadow);backdrop-filter:none}
+.dashboardShell .column > header {padding:15px 2px 7px;gap:8px}
+.dashboardShell .column > header h3 {font-size:13px;letter-spacing:-.01em}
+.dashboardShell .column .count {background:var(--glass-field);border:1px solid var(--glass-rim);border-radius:8px;color:var(--muted)}
+.dashboardShell .column.over {border-color:var(--dash-accent);box-shadow:inset 0 0 0 1px var(--dash-accent),var(--glass-shadow)}
+.dashboardShell .taskCard {border-radius:14px;border:1px solid var(--glass-rim);background:var(--glass-field);box-shadow:inset 0 1px 1px #ffffff20,0 4px 12px #07172514;gap:11px}
+.dashboardShell .taskCard:hover {border-color:var(--dash-accent);background:var(--glass-hover)}
+.dashboardShell .taskCard:focus-visible,.dashboardShell .reorder button:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+.dashboardShell .cardTitle {font-size:13px;line-height:1.5}
+.dashboardShell .kanbanEmpty {padding:18px 8px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:12px;text-align:center}
+.dashboardShell .column .addTask {border-radius:11px;min-height:39px;color:var(--muted)}
+.dashboardShell .column .addTask:hover {color:var(--ink);background:var(--glass-hover)}
+.dashboardShell .projectView .hint {display:block;padding:9px 12px;margin:9px 0;border-left:2px solid var(--dash-accent);color:var(--muted)}
+@media(max-width:640px) {
+  .dashboardShell .projectView .heading {gap:12px}
+  .dashboardShell .boardTools {padding:9px}
+  .dashboardShell .boardTools .q {flex:1 1 100%}
+  .dashboardShell .projectActions .primary {min-height:44px}
+}

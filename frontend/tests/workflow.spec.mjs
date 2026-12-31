@@ -43,8 +43,8 @@ test('Đăng ký, duy trì phiên, giao việc, kéo thả, bình luận và xó
   await button(page, 'Tạo công việc').click()
   const card = button(page, 'Mở Kiểm tra đăng ký')
   await card.click()
-  const assigned = page.getByRole('combobox', { name: 'Giao cho' })
-  await assigned.selectOption({ label: 'QA Owner' })
+  await button(page, 'Giao cho').click()
+  await page.getByRole('button', { name: /QA Owner/ }).click()
   await button(page, 'Lưu phân công').click()
   await expect(button(page, 'Lưu phân công')).toHaveCount(0)
   const state = page.getByLabel('Trạng thái nhanh')
@@ -85,7 +85,7 @@ test('Lời mời, thành viên dự án, phân quyền và giao diện di độ
     await page.getByRole('link', { name: 'Tổng quan', exact: true }).click()
     await create(page, 'dự án', 'QA Mobile')
     await page.getByRole('link', { name: 'Cài đặt dự án' }).click()
-    await page.getByLabel('Thành viên không gian').selectOption({ label: 'Người nhận' })
+    await page.getByRole('checkbox', { name: /Người nhận/ }).check()
     await button(page, 'Thêm vào dự án').click()
     await expect(button(page, 'Gỡ Người nhận')).toBeVisible()
     await guest.goto('/')
@@ -97,7 +97,7 @@ test('Lời mời, thành viên dự án, phân quyền và giao diện di độ
     await button(guest, 'Mở Kiểm tra quyền').click()
     await expect(button(guest, 'Sửa')).toBeVisible()
     await expect(button(guest, 'Xóa công việc')).toHaveCount(0)
-    await expect(guest.getByRole('combobox', { name: 'Giao cho' })).toHaveCount(0)
+    await expect(guest.getByRole('button', { name: 'Giao cho' })).toHaveCount(0)
     expect(
       await guest.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     ).toBeTruthy()

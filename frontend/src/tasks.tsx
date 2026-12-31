@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Check, MessageSquare, Send, Pencil, Trash2, CalendarDays, Copy } from 'lucide-react'
+import { Check, MessageSquare, Send, Pencil, Trash2, CalendarDays, Copy, UserRoundPlus } from 'lucide-react'
 import { api, cache, ApiError, useData } from './api'
 import { useSpace } from './context'
 import {
@@ -11,6 +11,7 @@ import {
   states,
   date,
   byId,
+  writable,
 } from './model'
 import {
   Modal,
@@ -25,6 +26,7 @@ import {
   form,
   useAction,
 } from './ui'
+import { AddProjectMembers, MemberPicker } from './project-members'
 
 export function Options({ values }: { values: Record<string, string> }) {
   return (
@@ -37,19 +39,6 @@ export function Options({ values }: { values: Record<string, string> }) {
     </>
   )
 }
-function People({ members }: { members: Member[] }) {
-  return (
-    <>
-      <option value="">Chưa giao</option>
-      {members.map((m) => (
-        <option key={m.userId} value={m.userId}>
-          {m.fullName}
-        </option>
-      ))}
-    </>
-  )
-}
-
 export function Editor({
   pid,
   initial,
@@ -68,8 +57,12 @@ export function Editor({
   const { w } = useSpace()
   const a = useAction()
   const [start, set] = useState(task?.startDate || '')
+  const [assignee, setAssignee] = useState('')
+  const [adding, setAdding] = useState(false)
+  const [addingBusy, setAddingBusy] = useState(false)
   function submit(e: FormEvent<HTMLFormElement>) {
     const v = form(e)
+    if (addingBusy) return
     a.run(async () => {
       if (!v.title.trim()) throw Error('Hãy nhập tiêu đề.')
       const body = {
@@ -143,13 +136,16 @@ export function Editor({
           />
         </label>
       </div>
-      {!task && w.myRole !== 'MEMBER' && (
-        <label>
-          Giao cho
-          <select name="assigneeId">
-            <People members={members} />
-          </select>
-        </label>
+      {!task && writable(w) && (
+        <div className="member-assignment">
+          <b>Giao cho</b>
+          <MemberPicker members={members} value={assignee} change={setAssignee} name="assigneeId" disabled={a.busy || addingBusy}/>
+          <small>Chỉ thành viên của dự án mới nhận được công việc.</small>
+          <button type="button" className="soft member-quick-add" aria-expanded={adding} disabled={a.busy || addingBusy} onClick={()=>setAdding(!adding)}>
+            <UserRoundPlus size={16}/> {adding ? 'Ẩn thêm thành viên' : 'Thêm thành viên dự án'}
+          </button>
+          {adding && <AddProjectMembers pid={pid} wid={w.id} members={members} onBusy={setAddingBusy} onAdded={added=>{if(added.length===1)setAssignee(String(added[0].userId))}}/>}
+        </div>
       )}
       {a.problem}
       {conflict && (
@@ -162,7 +158,7 @@ export function Editor({
         <button type="button" className="soft" onClick={close}>
           {conflict ? 'Xem bản mới' : 'Hủy'}
         </button>
-        {!conflict && <Submit busy={a.busy}>{task ? 'Lưu thay đổi' : 'Tạo công việc'}</Submit>}
+        {!conflict && <Submit busy={a.busy} disabled={addingBusy}>{task ? 'Lưu thay đổi' : 'Tạo công việc'}</Submit>}
       </div>
     </form>
   )
@@ -281,18 +277,16 @@ function Assignment({
   save: (id: number | null) => void
 }) {
   const [user, pick] = useState(String(t.assigneeId ?? ''))
+  const { w } = useSpace()
+  const [adding, setAdding] = useState(false)
+  const [addingBusy, setAddingBusy] = useState(false)
   return (
-    <div className="inline">
-      <select
-        disabled={busy}
-        aria-label="Giao cho"
-        value={user}
-        onChange={(e) => pick(e.target.value)}
-      >
-        <People members={members} />
-      </select>
+    <div className="member-assignment">
+      <MemberPicker members={members} value={user} change={pick} disabled={busy || addingBusy}/>
+      {writable(w) && <button type="button" className="soft member-quick-add" disabled={busy || addingBusy} aria-expanded={adding} onClick={()=>setAdding(!adding)}><UserRoundPlus size={16}/> {adding?'Ẩn thêm thành viên':'Thêm thành viên dự án'}</button>}
+      {adding && <AddProjectMembers pid={t.projectId} wid={w.id} members={members} onBusy={setAddingBusy} onAdded={added=>{if(added.length===1)pick(String(added[0].userId))}}/>}
       {user !== String(t.assigneeId ?? '') && (
-        <button className="soft" disabled={busy} onClick={() => save(user ? Number(user) : null)}>
+        <button className="soft" disabled={busy || addingBusy} onClick={() => save(user ? Number(user) : null)}>
           Lưu phân công
         </button>
       )}
