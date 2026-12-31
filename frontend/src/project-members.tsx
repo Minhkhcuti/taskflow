@@ -12,7 +12,7 @@ const roleLabel = (m: Member) => roles[m.workspaceRole || m.role || 'MEMBER']
 
 export function Person({ member }: { member?: Member }) {
   return <>
-    {member ? <Avatar name={member.fullName} id={member.userId} size={32} /> : <span className="member-placeholder"><UserRound size={17}/></span>}
+    {member ? <Avatar revision={member.avatarRevision} name={member.fullName} id={member.userId} size={32} /> : <span className="member-placeholder"><UserRound size={17}/></span>}
     <span className="member-person-text">
       <strong>{member?.fullName || 'Chưa giao'}</strong>
       {member && <small>{roleLabel(member)}</small>}

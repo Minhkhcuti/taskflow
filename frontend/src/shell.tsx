@@ -220,7 +220,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
       )}
       <div className="profile row">
         <NavLink to="/account" className="row grow" title="Tài khoản cá nhân" aria-label="Tài khoản cá nhân">
-          <Avatar id={me.id} name={me.fullName} size={38} />
+          <Avatar revision={me.avatarRevision} id={me.id} name={me.fullName} size={38} />
           <span className="crop">
             {me.fullName}
             <small>Tài khoản cá nhân</small>
@@ -292,7 +292,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
             <SyncIndicator status={sync}/>
             <NotificationBell count={notificationInbox.data?.unreadCount||0} open={()=>set('notifications')}/>
             <Link to="/account" className="smallUser" aria-label="Tài khoản cá nhân">
-              <Avatar id={me.id} name={me.fullName} size={38} />
+              <Avatar revision={me.avatarRevision} id={me.id} name={me.fullName} size={38} />
             </Link>
           </header>
           {w?.status === 'ARCHIVED' && match && (

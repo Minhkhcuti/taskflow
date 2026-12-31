@@ -18,9 +18,13 @@ const fallback: Record<number, string> = {
   403: 'Bạn không có quyền thực hiện thao tác này.',
   404: 'Không tìm thấy dữ liệu.',
   409: 'Dữ liệu đã thay đổi. Hãy tải lại trước khi thử tiếp.',
+  413: 'Tệp vượt quá dung lượng cho phép.',
   429: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.',
 }
 const vi: Record<string, string> = {
+  'Unsupported or invalid file': 'Định dạng tệp không được hỗ trợ hoặc nội dung không hợp lệ.',
+  'Attachment storage limit reached': 'Đã đạt giới hạn số tệp hoặc dung lượng lưu trữ.',
+  'Attachment not found': 'Tệp không còn khả dụng.',
   'Invalid or expired password reset token': 'Phiên khôi phục đã hết hiệu lực. Vui lòng yêu cầu mã mới.',
   'Invalid or expired password reset code': 'Mã đặt lại mật khẩu không đúng, hết hạn hoặc đã hết lượt thử.',
   'New password must be different': 'Mật khẩu mới phải khác mật khẩu hiện tại.',
@@ -73,6 +77,7 @@ async function send<T>(
   data?: unknown,
   token = '',
   signal?: AbortSignal,
+  binary = false,
 ): Promise<T> {
   let res: Response
   try {
@@ -81,24 +86,25 @@ async function send<T>(
       credentials: 'include',
       signal,
       headers: {
-        Accept: 'application/json, application/problem+json',
+        Accept: binary ? 'application/octet-stream, image/jpeg, application/problem+json' : 'application/json, application/problem+json',
         'X-TaskFlow-CSRF': '1',
         ...(token && { Authorization: 'Bearer ' + token }),
-        ...(data !== undefined && { 'Content-Type': 'application/json' }),
+        ...(data !== undefined && !(data instanceof FormData) && { 'Content-Type': 'application/json' }),
       },
-      body: data === undefined ? undefined : JSON.stringify(data),
+      body: data === undefined ? undefined : data instanceof FormData ? data : JSON.stringify(data),
     })
   } catch (error) {
     if (signal?.aborted) throw error
     throw new ApiError(0, 'Không kết nối được máy chủ. Hãy kiểm tra mạng và backend.')
   }
   if (res.status === 204) return undefined as T
+  if (res.ok && binary) return await res.blob() as T
   const text = await res.text()
   let body
   try {
     body = text ? JSON.parse(text) : undefined
   } catch {
-    throw new ApiError(res.status, 'Phản hồi API không hợp lệ. Kiểm tra proxy và backend.')
+    throw new ApiError(res.status, fallback[res.status] || 'Phản hồi API không hợp lệ. Kiểm tra proxy và backend.')
   }
   if (!res.ok) {
     const msg =
@@ -137,22 +143,32 @@ export async function api<T = void>(
   method = 'GET',
   body?: unknown,
   signal?: AbortSignal,
+  binary = false,
 ): Promise<T> {
   const token = access,
     start = epoch
   try {
-    return await send<T>(path, method, body, token, signal)
+    const result = await send<T>(path, method, body, token, signal, binary)
+    if (epoch !== start) throw new ApiError(401, fallback[401])
+    return result
   } catch (e) {
     if (!(e instanceof ApiError) || e.status !== 401 || epoch !== start) throw e
     try {
       if (token === access) await refresh()
       if (epoch !== start) throw e
-      return await send<T>(path, method, body, access, signal)
+      const result = await send<T>(path, method, body, access, signal, binary)
+      if (epoch !== start) throw new ApiError(401, fallback[401])
+      return result
     } catch (failure) {
       if (failure instanceof ApiError && failure.status === 401 && epoch === start) forget()
       throw failure
     }
   }
+}
+export const fileBlob = (path: string, signal?: AbortSignal) => api<Blob>(path, 'GET', undefined, signal, true)
+export function uploadFile<T>(path: string, file: File, method = 'POST') {
+  const data = new FormData(); data.append('file', file)
+  return api<T>(path, method, data)
 }
 export const session = {
   async resume() {

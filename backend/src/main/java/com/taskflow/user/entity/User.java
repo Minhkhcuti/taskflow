@@ -40,6 +40,11 @@ public class User {
     public String getGoogleSubject() { return googleSubject; }
     public Instant getEmailVerifiedAt() { return emailVerifiedAt; }
 
+    @Column(name = "avatar_revision", length = 36)
+    private String avatarRevision;
+    public String getAvatarRevision() { return avatarRevision; }
+    public void setAvatarRevision(String revision) { avatarRevision = revision; }
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

@@ -30,7 +30,7 @@ function TaskRow({task:t,members,open}:{task:Task;members:Member[];open:(id:numb
     <span className="schedule-task-info"><strong>{t.title}</strong><small>{dateLabel(t)}</small></span>
     <PriorityTag t={t}/>
     <span className="schedule-row-state"><State value={t.status}/></span>
-    <Avatar id={t.assigneeId} name={name} size={29}/>
+    <Avatar revision={members.find(m=>m.userId===t.assigneeId)?.avatarRevision} id={t.assigneeId} name={name} size={29}/>
     <ChevronRight size={15}/>
   </button>
 }

@@ -19,6 +19,7 @@ export type Status = keyof typeof states
 export type Priority = keyof typeof priorities
 type Lifecycle = 'ACTIVE' | 'ARCHIVED'
 export type Me = {
+  avatarRevision?: string | null
   systemRole: 'USER' | 'ADMIN'
   id: number
   fullName: string
@@ -27,6 +28,7 @@ export type Me = {
   updatedAt: string
 }
 export type Member = {
+  avatarRevision?: string | null
   userId: number
   fullName: string
   joinedAt: string

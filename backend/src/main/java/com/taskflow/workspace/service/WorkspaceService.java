@@ -110,9 +110,9 @@ public class WorkspaceService {
         access.forRead(workspaceId, userId);
         var rows = members.findAllByIdWorkspaceIdOrderByIdUserIdAsc(workspaceId);
         var names = users.findAllById(rows.stream().map(WorkspaceMember::getUserId).toList())
-                .stream().collect(Collectors.toMap(User::getId, User::getFullName));
+                .stream().collect(Collectors.toMap(User::getId, u -> u));
         return rows.stream().map(m -> new WorkspaceMemberResponse(
-                m.getUserId(), names.get(m.getUserId()), m.getRole(), m.getJoinedAt())).toList();
+                m.getUserId(), names.get(m.getUserId()).getFullName(), m.getRole(), m.getJoinedAt(), names.get(m.getUserId()).getAvatarRevision())).toList();
     }
 
     private static String name(WorkspaceRequest request) {

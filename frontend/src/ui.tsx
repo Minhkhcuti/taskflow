@@ -21,7 +21,8 @@ import {
   Rocket,
   PanelsTopLeft,
 } from 'lucide-react'
-import { api, ApiError, cache, errorText } from './api'
+import { api, ApiError, cache, errorText, fileBlob } from './api'
+import { useQuery } from '@tanstack/react-query'
 import { date, initials, late, priorities, states, type Task, type Status } from './model'
 
 export function Brand() {
@@ -270,7 +271,9 @@ export function Avatar({
   name,
   id = 0,
   size = 32,
+  revision,
 }: {
+  revision?: string | null
   name?: string
   id?: number | null
   size?: number
@@ -281,9 +284,20 @@ export function Avatar({
       title={name || 'Chưa giao'}
       style={{ width: size, height: size, fontSize: size * 0.35 }}
     >
-      {name ? initials(name) : <UserRound size={size * 0.55} />}
+      {id && revision ? <AvatarPhoto key={revision} id={id} revision={revision} fallback={name ? initials(name) : <UserRound size={size * 0.55}/>} /> : name ? initials(name) : <UserRound size={size * 0.55} />}
     </span>
   )
+}
+function AvatarPhoto({id,revision,fallback}:{id:number;revision:string;fallback:ReactNode}) {
+  const {data,error} = useQuery({queryKey:['avatar',id,revision],queryFn:({signal})=>fileBlob('/users/'+id+'/avatar',signal),staleTime:60_000,gcTime:30_000})
+  const [url,setUrl]=useState('')
+  const [failed,setFailed]=useState(false)
+  useEffect(()=>{
+    if(!data || error){setUrl('');return}
+    const next=URL.createObjectURL(data);setUrl(next);setFailed(false)
+    return ()=>URL.revokeObjectURL(next)
+  },[data,error])
+  return url&&!failed&&!error?<img className="avatar-photo" src={url} alt="" onError={()=>setFailed(true)}/>:<>{fallback}</>
 }
 export function ProjectIcon({ id }: { id: number }) {
   const Icon = [Blocks, Rocket, PenTool, Layers3, PanelsTopLeft, FolderOpen][id % 6]

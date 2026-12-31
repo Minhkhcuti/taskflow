@@ -751,7 +751,7 @@ export function AdminPortal({ me, toggle }: { me: Me; toggle: ReactNode }) {
             Về TaskFlow
           </Link>
           <div className="profile row">
-            <Avatar id={me.id} name={me.fullName} />
+            <Avatar revision={me.avatarRevision} id={me.id} name={me.fullName} />
             <div className="grow crop">
               {me.fullName}
               <small>System Admin</small>
