@@ -175,7 +175,7 @@ function Tile({
   )
 }
 function Kanban({
-  board,
+  board: incomingBoard,
   members,
   open,
   create,
@@ -190,6 +190,8 @@ function Kanban({
   locked: boolean
 }) {
   const [drag, set] = useState<Task>()
+  const frozen = useRef<Board | undefined>(undefined)
+  const board = drag && frozen.current ? frozen.current : incomingBoard
   const snapshot = useRef(board.revision)
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
@@ -241,6 +243,7 @@ function Kanban({
         sensors={sensors}
         collisionDetection={pointerWithin}
         onDragStart={({ active }) => {
+          frozen.current = incomingBoard
           snapshot.current = board.revision
           set(board.columns.flatMap((c) => c.tasks).find((t) => t.id === active.id))
         }}

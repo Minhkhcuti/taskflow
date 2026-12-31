@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
+import com.taskflow.notification.NotificationService;
 import java.util.stream.Collectors;
 
 @Service
@@ -22,15 +23,17 @@ public class ProjectMembershipService {
     private final WorkspaceMemberRepository workspaceMembers;
     private final ProjectTaskQueries taskQueries;
     private final UserRepository users;
+    private final NotificationService notifications;
 
     public ProjectMembershipService(ProjectAccess access, ProjectMemberRepository members,
                                      WorkspaceMemberRepository workspaceMembers, ProjectTaskQueries taskQueries,
-                                     UserRepository users) {
+                                     UserRepository users, NotificationService notifications) {
         this.access = access;
         this.members = members;
         this.workspaceMembers = workspaceMembers;
         this.taskQueries = taskQueries;
         this.users = users;
+        this.notifications = notifications;
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -58,6 +61,7 @@ public class ProjectMembershipService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Account is already a project member");
         }
         var row = members.saveAndFlush(new ProjectMember(ctx.project(), targetId));
+        notifications.send(targetId, actorId, ctx.project().getWorkspaceId(), projectId, null, "PROJECT_MEMBER_ADDED", null);
         String name = users.findById(targetId).orElseThrow().getFullName();
         return new ProjectMemberResponse(targetId, name, target.getRole(), row.getJoinedAt());
     }

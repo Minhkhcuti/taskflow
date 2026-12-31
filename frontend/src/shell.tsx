@@ -50,6 +50,8 @@ import { Account, Inbox, Team, Preferences, ProjectSettings } from './people'
 import { Overview, Projects, MyWork } from './overview'
 import { CommandPalette, normalizeSearch, type Destination } from './navigation'
 import { SidebarGlass } from './sidebar-glass'
+import { useCollaboration } from './collaboration'
+import { NotificationBell, NotificationCenter, SyncIndicator, type NotificationInbox } from './notifications'
 
 // Board, task editor and drag-and-drop are loaded only when opening a project.
 const ProjectView = lazy(() => import('./project').then(module => ({default:module.ProjectView})))
@@ -68,6 +70,8 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
   const [pinRevision, setPinRevision] = useState(0)
   const match = useMatch('/w/:wid/*')
   const me = self.data
+  const sync = useCollaboration(me?.id)
+  const notificationInbox = useData<NotificationInbox>('/notifications', !!me)
   const all = spaces.data || []
   const last = Number(localStorage.getItem('tf-space-' + me?.id))
   const w =
@@ -150,6 +154,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
       ]
     : []
   const page =
+    loc.pathname === '/notifications' ? 'Thông báo' :
     loc.pathname === '/account'
       ? 'Tài khoản'
       : loc.pathname === '/inbox'
@@ -234,6 +239,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
   )
   const destinations: Destination[] = [
     ...links.map(l => ({id:l.to,title:l.title,group:'Điều hướng',icon:l.icon,run:()=>nav(l.to)})),
+    {id:'/notifications',title:'Thông báo',group:'Điều hướng',icon:Bell,run:()=>nav('/notifications')},
     {id:'/inbox',title:'Lời mời',group:'Điều hướng',icon:Bell,run:()=>nav('/inbox')},
     {id:'/account',title:'Tài khoản',group:'Điều hướng',icon:UserRound,run:()=>nav('/account')},
     ...(me.systemRole === 'ADMIN' ? [{id:'/admin',title:'Quản trị hệ thống',group:'Điều hướng',icon:ShieldCheck,run:()=>nav('/admin')}] : []),
@@ -283,10 +289,8 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
               <kbd>Ctrl K</kbd>
             </button>
             {toggle}
-            <Link to="/inbox" aria-label="Lời mời" title="Lời mời" className="glass icon notify">
-              <Bell />
-              {!!inviteCount && <i />}
-            </Link>
+            <SyncIndicator status={sync}/>
+            <NotificationBell count={notificationInbox.data?.unreadCount||0} open={()=>set('notifications')}/>
             <Link to="/account" className="smallUser" aria-label="Tài khoản cá nhân">
               <Avatar id={me.id} name={me.fullName} size={38} />
             </Link>
@@ -299,6 +303,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
           <Routes>
             <Route path="/account" element={<Account me={me} />} />
             <Route path="/inbox" element={<Inbox />} />
+            <Route path="/notifications" element={<div className="notification-page"><div className="heading"><h1>Thông báo</h1></div><div className="glass panel"><NotificationCenter status={sync}/></div></div>} />
             {w && (
               <>
                 <Route path={base} element={<Overview key={base} />} />
@@ -354,6 +359,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
           </Routes>
           {w && <Problem error={projects.error} retry={() => projects.refetch()} />}
         </main>
+        {popup === 'notifications' && <Modal title="Thông báo" close={close}><NotificationCenter compact close={close} status={sync}/><Link className="notification-all" to="/inbox" onClick={close}>Xem lời mời tham gia{inviteCount?' ('+inviteCount+')':''}</Link></Modal>}
         {popup === 'menu' && (
           <Modal title="Điều hướng" close={close}>
             <div
