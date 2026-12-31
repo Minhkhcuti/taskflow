@@ -1,0 +1,172 @@
+import { QueryClient, useQuery } from '@tanstack/react-query'
+import type { Me } from './model'
+
+export const cache = new QueryClient({
+  defaultOptions: { queries: { staleTime: 20_000, retry: false } },
+})
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+const fallback: Record<number, string> = {
+  400: 'Dữ liệu chưa hợp lệ.',
+  401: 'Phiên đã hết hạn. Hãy đăng nhập lại.',
+  403: 'Bạn không có quyền thực hiện thao tác này.',
+  404: 'Không tìm thấy dữ liệu.',
+  409: 'Dữ liệu đã thay đổi. Hãy tải lại trước khi thử tiếp.',
+  429: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.',
+}
+const vi: Record<string, string> = {
+  'Email is already registered': 'Email đã được đăng ký. Bạn có thể dùng email này để đăng nhập.',
+  'A pending invitation already exists': 'Bạn đã gửi lời mời cho người này.',
+  'Account is already a project member': 'Người này đã tham gia dự án.',
+  'Account is already a workspace member': 'Người này đã tham gia không gian.',
+  'Board changed; reload and retry':
+    'Bảng vừa thay đổi. Dữ liệu đang được cập nhật, hãy kéo lại thẻ.',
+  'Task version changed; reload and retry': 'Có người vừa cập nhật công việc này.',
+  'Resource version changed; reload and retry': 'Dữ liệu đã được cập nhật ở nơi khác.',
+  'Current password is incorrect': 'Mật khẩu hiện tại chưa đúng.',
+  'Invalid task schedule': 'Hạn hoàn thành phải từ ngày bắt đầu trở đi.',
+  'Invitation is no longer pending': 'Lời mời không còn hiệu lực.',
+  'Registered account not found': 'Email này chưa đăng ký TaskFlow.',
+  'Account not available': 'Không tìm thấy tài khoản khả dụng.',
+  'Task not found': 'Công việc này không còn khả dụng.',
+  'You cannot edit this task': 'Bạn không có quyền sửa công việc này.',
+  'Project is archived': 'Dự án đã lưu trữ.',
+  'Workspace is archived': 'Không gian đã lưu trữ.',
+}
+let access = ''
+let epoch = 0
+let renewing: Promise<void> | undefined
+let expired: () => void = () => {}
+export function onExpiry(fn: () => void) {
+  expired = fn
+}
+export function forget() {
+  epoch++
+  access = ''
+  cache.clear()
+  expired()
+}
+
+async function send<T>(
+  path: string,
+  method: string,
+  data?: unknown,
+  token = '',
+  signal?: AbortSignal,
+): Promise<T> {
+  let res: Response
+  try {
+    res = await fetch('/api/v1' + path, {
+      method,
+      credentials: 'include',
+      signal,
+      headers: {
+        Accept: 'application/json, application/problem+json',
+        'X-TaskFlow-CSRF': '1',
+        ...(token && { Authorization: 'Bearer ' + token }),
+        ...(data !== undefined && { 'Content-Type': 'application/json' }),
+      },
+      body: data === undefined ? undefined : JSON.stringify(data),
+    })
+  } catch (error) {
+    if (signal?.aborted) throw error
+    throw new ApiError(0, 'Không kết nối được máy chủ. Hãy kiểm tra mạng và backend.')
+  }
+  if (res.status === 204) return undefined as T
+  const text = await res.text()
+  let body
+  try {
+    body = text ? JSON.parse(text) : undefined
+  } catch {
+    throw new ApiError(res.status, 'Phản hồi API không hợp lệ. Kiểm tra proxy và backend.')
+  }
+  if (!res.ok) {
+    const msg =
+      body?.errors &&
+      Object.entries(body.errors)
+        .map(([key, value]) => key + ' — ' + value)
+        .join(' · ')
+    throw new ApiError(
+      res.status,
+      vi[body?.detail] ||
+        msg ||
+        fallback[res.status] ||
+        body?.detail ||
+        body?.message ||
+        'Máy chủ gặp lỗi. Vui lòng thử lại.',
+    )
+  }
+  return body
+}
+
+async function obtain(path: string, data?: unknown) {
+  const start = epoch
+  const token = await send<{ accessToken: string }>(path, 'POST', data)
+  if (epoch !== start) throw new ApiError(401, fallback[401])
+  access = token.accessToken
+}
+function refresh() {
+  if (!renewing)
+    renewing = obtain('/auth/refresh').finally(() => {
+      renewing = undefined
+    })
+  return renewing
+}
+export async function api<T = void>(
+  path: string,
+  method = 'GET',
+  body?: unknown,
+  signal?: AbortSignal,
+): Promise<T> {
+  const token = access,
+    start = epoch
+  try {
+    return await send<T>(path, method, body, token, signal)
+  } catch (e) {
+    if (!(e instanceof ApiError) || e.status !== 401 || epoch !== start) throw e
+    try {
+      if (token === access) await refresh()
+      if (epoch !== start) throw e
+      return await send<T>(path, method, body, access, signal)
+    } catch (failure) {
+      if (failure instanceof ApiError && failure.status === 401 && epoch === start) forget()
+      throw failure
+    }
+  }
+}
+export const session = {
+  async resume() {
+    try {
+      await refresh()
+      return await api<Me>('/users/me')
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) return null
+      throw e
+    }
+  },
+  async signIn(email: string, password: string) {
+    await obtain('/auth/login', { email, password })
+    return api<Me>('/users/me')
+  },
+  register: (fullName: string, email: string, password: string) =>
+    send('/auth/register', 'POST', { fullName, email, password }),
+  async logout() {
+    await renewing?.catch(() => {})
+    await send('/auth/logout', 'POST', undefined, access)
+    forget()
+  },
+}
+export const query = <T>(path: string) => ({
+  queryKey: [path],
+  queryFn: ({ signal }: { signal: AbortSignal }) => api<T>(path, 'GET', undefined, signal),
+})
+export function useData<T>(path: string, enabled = true) {
+  return useQuery({ ...query<T>(path), enabled })
+}
+export const errorText = (e: unknown) => (e instanceof Error ? e.message : 'Đã có lỗi xảy ra.')
