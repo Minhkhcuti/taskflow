@@ -1,6 +1,7 @@
 package com.taskflow.workspace.service;
 
 import com.taskflow.workspace.entity.*;
+import com.taskflow.activity.ActivityActor;
 import com.taskflow.workspace.repository.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -10,10 +11,12 @@ import org.springframework.web.server.ResponseStatusException;
 public class WorkspaceAccess {
     private final WorkspaceRepository workspaces;
     private final WorkspaceMemberRepository members;
+    private final ActivityActor activity;
 
-    public WorkspaceAccess(WorkspaceRepository workspaces, WorkspaceMemberRepository members) {
+    public WorkspaceAccess(WorkspaceRepository workspaces, WorkspaceMemberRepository members, ActivityActor activity) {
         this.workspaces = workspaces;
         this.members = members;
+        this.activity = activity;
     }
 
     // Call in a transaction. Lock the workspace first for every write, then read role.
@@ -23,8 +26,13 @@ public class WorkspaceAccess {
             throw notFound();
         }
         workspaces.findForUpdate(workspaceId).orElseThrow(WorkspaceAccess::notFound);
-        return forRead(workspaceId, userId);
+        WorkspaceMember actor = forRead(workspaceId, userId);
+        auditActor(userId);
+        return actor;
     }
+
+    // Workspace creation and invitation decisions have no membership yet.
+    public void auditActor(Long userId) { activity.bind(userId); }
 
     public WorkspaceMember forRead(Long workspaceId, Long userId) {
         return members.findById(new WorkspaceMemberId(workspaceId, userId))
