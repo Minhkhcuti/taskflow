@@ -21,6 +21,16 @@ const fallback: Record<number, string> = {
   429: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.',
 }
 const vi: Record<string, string> = {
+  'Invalid or expired verification code': 'Mã xác thực không đúng, hết hạn hoặc đã hết lượt thử.',
+  'Wait before requesting another code': 'Vui lòng đợi ít nhất 60 giây rồi gửi lại mã.',
+  'Too many verification emails': 'Đã đạt giới hạn gửi mã trong một giờ.',
+  'Email verification is not configured': 'Máy chủ chưa cấu hình gửi email.',
+  'Could not send verification email': 'Không gửi được email. Hãy thử lại sau.',
+  'Confirm existing TaskFlow password to link Google': 'Email đã có tài khoản. Xác nhận mật khẩu TaskFlow để liên kết.',
+  'Incorrect linking password': 'Mật khẩu TaskFlow không đúng.',
+  'Invalid Google credential or challenge': 'Phiên xác thực Google không hợp lệ hoặc hết hạn. Hãy thử lại.',
+  'Use a Gmail or Google Workspace account': 'Vui lòng dùng tài khoản Gmail hoặc Google Workspace.',
+
   'Email is already registered': 'Email đã được đăng ký. Bạn có thể dùng email này để đăng nhập.',
   'A pending invitation already exists': 'Bạn đã gửi lời mời cho người này.',
   'Account is already a project member': 'Người này đã tham gia dự án.',
@@ -154,8 +164,15 @@ export const session = {
     await obtain('/auth/login', { email, password })
     return api<Me>('/users/me')
   },
-  register: (fullName: string, email: string, password: string) =>
-    send('/auth/register', 'POST', { fullName, email, password }),
+  options: () => send<{ emailRegistrationEnabled: boolean; googleClientId: string }>('/auth/options', 'GET'),
+  registrationCode: (email: string) => send<void>('/auth/registration-code', 'POST', { email }),
+  register: (fullName: string, email: string, password: string, code: string) =>
+    send('/auth/register', 'POST', { fullName, email, password, code }),
+  googleChallenge: () => send<{ nonce: string }>('/auth/google/challenge', 'POST'),
+  async signInGoogle(credential: string, currentPassword?: string) {
+    await obtain('/auth/google', { credential, currentPassword })
+    return api<Me>('/users/me')
+  },
   async logout() {
     await renewing?.catch(() => {})
     await send('/auth/logout', 'POST', undefined, access)

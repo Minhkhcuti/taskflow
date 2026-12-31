@@ -1,0 +1,24 @@
+.authStepIcon { display:grid; place-items:center; width:54px;height:54px;border-radius:16px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);margin-top:18px; }
+.authStepIcon svg {width:27px;height:27px}
+.otpGroup {margin:0;padding:0;border:0;min-width:0}
+.otpGroup legend {padding:0;margin:0 0 12px;font-size:14px;font-weight:650;color:var(--ink)}
+.otpCells {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(5px,1.4vw,10px)}
+.auth .otpCells .otpCell {
+  width:100%;min-width:0;height:clamp(48px,7vw,58px);padding:0;
+  text-align:center;font-size:clamp(19px,3vw,26px);font-weight:650;
+  border-radius:11px;border:1px solid var(--edge);font-variant-numeric:tabular-nums;
+  transition:border-color .15s,box-shadow .15s,background .15s;
+}
+.auth .otpCells .otpCell.filled {border-color:color-mix(in srgb,var(--accent) 45%,var(--edge))}
+.auth .otpCells .otpCell:focus {border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 19%,transparent)}
+.auth .otpCells .otpCell[aria-invalid="true"] {border-color:#d64c63}
+.auth .otpCells .otpCell:disabled {opacity:.65}
+.otpHelp {display:block;font-size:12px;line-height:1.5;color:var(--muted);margin-top:9px}
+@media(max-width:370px){.otpCells{gap:5px}.auth .otpCells .otpCell{height:44px;border-radius:9px}}
+.authBack {display:flex;align-items:center;justify-content:center;gap:7px;margin:12px auto 0}
+.authDivider { display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted);margin:14px 0; }
+.authDivider span {height:1px;background:var(--edge);flex:1}
+.googleArea {display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:10px;min-height:40px;}
+.googleHost {width:100%;min-height:40px;display:flex;justify-content:center;}
+.googleHost.disabled {pointer-events:none;opacity:.6}
+.authWarning {font-size:12px;color:var(--muted);line-height:1.5}

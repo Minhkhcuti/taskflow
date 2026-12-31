@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
+import { readCode } from '../scripts/mailpit.mjs'
 
 // Run only against a local development database. Each run registers fresh accounts.
 function button(page, name) {
@@ -12,7 +13,9 @@ async function signup(page, fullName) {
   await button(page, 'Đăng ký').click()
   for (const [key, value] of Object.entries({ fullName, email, password, confirm: password }))
     await page.locator('[name="' + key + '"]').fill(value)
-  await button(page, 'Tạo tài khoản').click()
+  await button(page, 'Gửi mã xác thực').click()
+  await page.getByLabel('Chữ số 1 trên 6', { exact: true }).fill(await readCode(email))
+  await button(page, 'Xác thực và tạo tài khoản').click()
   await expect(button(page, 'Tạo không gian')).toBeVisible()
   return email
 }

@@ -82,3 +82,10 @@ Bài đầu kiểm tra đăng ký, tải lại phiên, giao việc, đổi trạ
 - Thống kê tổng và tiến độ có thể gồm dự án đã lưu trữ theo API dashboard. Việc đang mở thuộc các dự án hoạt động. Mốc quá hạn dùng UTC như backend. Ngày bắt đầu và ngày hạn được giữ ở dạng ngày lịch.
 - Di chuyển thẻ gửi version của task, boardRevision và chỉ số đích sau khi bỏ thẻ gốc. Nếu dữ liệu đã đổi, giao diện yêu cầu tải lại và không ghi đè âm thầm. Bấm nút làm mới bảng hoặc quay lại thẻ trình duyệt sau khi dữ liệu hết thời gian cache để lấy thay đổi từ đồng đội. Ứng dụng chưa dùng WebSocket.
 - Khi triển khai, phục vụ thư mục dist qua HTTPS, chuyển /api tới Spring trước quy tắc trả index.html cho các đường dẫn React, đặt AUTH_ORIGIN đúng origin và AUTH_COOKIE_SECURE=true. Bản build không kèm proxy của Vite.
+
+## Authentication update (Google + email verification)
+
+After applying V3, registration requires an emailed verification code. See
+[Google and email configuration](../docs/authentication/google-and-email-verification.md).
+Existing accounts can still sign in with their old password. The demo script
+and automated registration tests now require a local Mailpit inbox.

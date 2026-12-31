@@ -1,4 +1,5 @@
 """Run only against the local development DB. The smoke test creates a new disposable user."""
+from mailpit_helper import request_code
 import getpass, json, os, urllib.request, urllib.error, uuid
 
 BASE = os.environ.get("TASKFLOW_API", "http://127.0.0.1:8080/api/v1")
@@ -29,7 +30,7 @@ me = request("/users/me", token=admin)[0]
 assert me["systemRole"] == "ADMIN"
 email = "admin-qa-" + uuid.uuid4().hex + "@example.com"
 password = "Testing!" + uuid.uuid4().hex
-request("/auth/register", 201, {"email":email,"password":password,"fullName":"Admin QA user"})
+request("/auth/register", 201, {"email":email,"password":password,"fullName":"Admin QA user","code":request_code(email,BASE)})
 user, cookie = login(email, password)
 uid = request("/users/me", token=user)[0]["id"]
 assert request("/users/me", token=user)[0]["systemRole"] == "USER"

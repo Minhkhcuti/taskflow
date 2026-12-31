@@ -18,19 +18,24 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final com.taskflow.auth.verification.RegistrationCodeService codes;
 
     public AuthService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            com.taskflow.auth.verification.RegistrationCodeService codes
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.codes = codes;
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = com.taskflow.auth.verification.RegistrationCodeService.InvalidCode.class)
     public RegisterResponse register(RegisterRequest request) {
 
         String email = request.email();
+
+        codes.consume(email, request.code());
 
         // 1. Check duplicate email
         if (userRepository.existsByEmail(email)) {
@@ -47,6 +52,8 @@ public class AuthService {
                 request.fullName(),
                 passwordHash
         );
+
+        user.verifyEmail();
 
         // 4. Persist user
         User savedUser;

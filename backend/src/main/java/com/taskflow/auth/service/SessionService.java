@@ -45,9 +45,15 @@ public class SessionService {
             throw unauthorized();
         }
 
+        return openSession(account.get().getId());
+    }
+
+    // Call only inside an authenticated transaction.
+    @Transactional(propagation=org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public Result openSession(long userId) {
         Instant now = Instant.now();
         String refresh = RefreshTokens.generate();
-        AuthSession session = new AuthSession(UUID.randomUUID(), account.get().getId(),
+        AuthSession session = new AuthSession(UUID.randomUUID(), userId,
                 RefreshTokens.hash(refresh), now, now.plus(Duration.ofDays(7)));
         sessions.save(session);
         return result(session, refresh);

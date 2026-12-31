@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
+import { readCode } from '../scripts/mailpit.mjs'
 
 const email = process.env.TASKFLOW_ADMIN_TEST_EMAIL
 const password = process.env.TASKFLOW_ADMIN_TEST_PASSWORD
@@ -18,7 +19,9 @@ test('System Admin: dashboard, account actions, audit and normal-user route guar
   const guestEmail = randomUUID() + '@example.com'
   const guestPassword = 'Test!' + randomUUID()
   try {
-    const response = await page.request.post('/api/v1/auth/register', { data: { email: guestEmail, password: guestPassword, fullName: 'Admin UI QA' } })
+    const headers={'X-TaskFlow-CSRF':'1'}
+    expect((await page.request.post('/api/v1/auth/registration-code',{headers,data:{email:guestEmail}})).status()).toBe(204)
+    const response = await page.request.post('/api/v1/auth/register', {headers, data: { email: guestEmail, password: guestPassword, fullName: 'Admin UI QA',code:await readCode(guestEmail) } })
     expect(response.status()).toBe(201)
     await login(page, email, password)
     await page.getByRole('link', { name: 'Quản trị hệ thống', exact: true }).click()
