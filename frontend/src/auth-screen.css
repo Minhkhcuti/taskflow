@@ -362,14 +362,6 @@
 .authExperience .auth .loginSwitch {margin-top:18px}
 /* SVG-backed backdrop displacement works in supported Chromium versions.
    Other engines retain the CSS clarity, bevel and specular highlights. */
-@supports (backdrop-filter: url(#tf-glass-panel)) {
-  .authExperience:has(#tf-glass-panel) .authGlassEdge {
-    backdrop-filter:url(#tf-glass-panel);
-  }
-  .authExperience:has(#tf-glass-field) .auth :is(.authGlassField,.field)::before {
-    backdrop-filter:url(#tf-glass-field);
-  }
-}
 :root[data-theme='light'] .login.authExperience {
   --field:#f6fbff26;
   --glassFill:radial-gradient(ellipse 210px 150px at var(--glass-x,15%) var(--glass-y,0%),#fff7,transparent 90%),linear-gradient(145deg,#f6fbff45,#eef7ff16 50%,#eef7ff37);
@@ -489,4 +481,53 @@
 @media(prefers-reduced-transparency:reduce) {
   .authExperience .authModeSwitch {backdrop-filter:none;background:#253b55}
   :root[data-theme='light'] .authExperience .authModeSwitch {background:#eef5ff}
+}
+
+/* Older app entry points may still mount the legacy landscape. */
+body:has(.authExperience) .scene {display:none}
+
+/* Performance pass: fixed specular gradients preserve the material without
+   repainting the entire form on every pointer move. Only Detail uses SVG optics. */
+.authExperience .authPanel::before,
+.authExperience .authModeSwitch,
+#root:has(.authExperience) > .theme {
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+.authExperience .auth :is(.authGlassField,.field)::before {display:none}
+.authExperience .authGlassEdge {display:none}
+@supports (backdrop-filter:url(#tf-glass-panel)) {
+  :root[data-glass-quality='detail'] .authExperience[data-lit='true']:has(#tf-glass-panel) .authGlassEdge {
+    display:block;
+    backdrop-filter:url(#tf-glass-panel);
+  }
+}
+.authPullCord {
+  height:101px;transform:scaleY(var(--pull-scale,1));transform-origin:top;
+  transition:transform 160ms cubic-bezier(.2,.9,.32,1.21);
+}
+.authPullHandle {
+  top:98px;transform:translateY(var(--pull,0px));
+  transition:transform 160ms cubic-bezier(.2,.9,.32,1.21);
+}
+.authQuality {
+  position:absolute; z-index:5;top:26px;right:clamp(78px,calc(4vw + 55px),115px);
+  min-height:36px;padding:6px 12px;gap:7px;
+  border:1px solid #b5d6fc3b;border-radius:13px;background:#afcfff10;
+  color:#e2efff;font-size:12px;box-shadow:inset 0 1px 1px #c4dfff2a;
+}
+:root[data-theme='light'] .authExperience[data-lit='true'] .authQuality {
+  color:#192d46;background:#eef6ff7c;border-color:#fff9;
+}
+@media(min-width:1000px) {
+  .authExperience .authModeSwitch {left:13px;transition:transform 480ms cubic-bezier(.2,.72,.2,1)}
+  .authExperience .authPanel[data-mode='register'] .authModeSwitch {
+    left:13px;transform:translateX(calc(177.777778% - 26px));
+  }
+}
+@media(max-width:480px) {
+  .authQuality {right:73px;top:23px;padding-inline:9px;min-height:42px;}
+}
+@media(prefers-reduced-motion:reduce), (prefers-reduced-transparency:reduce) {
+  :root[data-glass-quality='detail'] .authExperience .authGlassEdge {display:none!important}
 }

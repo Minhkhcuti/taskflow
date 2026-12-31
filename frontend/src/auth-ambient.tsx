@@ -1,15 +1,16 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 
 type LampProps = { lit: boolean; onToggle: () => void }
 
 /** A real pointer/touch pull, with native button activation for keyboard users. */
 export function AuthAmbient({ lit, onToggle }: LampProps) {
   const start = useRef<number | null>(null)
-  const [pull, setPull] = useState(0)
+  const button = useRef<HTMLButtonElement>(null)
 
   function release() {
     start.current = null
-    setPull(0)
+    button.current?.style.setProperty('--pull', '0px')
+    button.current?.style.setProperty('--pull-scale', '1')
   }
 
   return (
@@ -29,14 +30,18 @@ export function AuthAmbient({ lit, onToggle }: LampProps) {
           aria-expanded={lit}
           aria-controls="taskflow-auth-panel"
           aria-describedby="auth-pull-hint"
-          style={{ '--pull': `${pull}px` } as React.CSSProperties}
+          ref={button}
           onPointerDown={e => {
             if (e.button !== 0) return
             start.current = e.clientY
             e.currentTarget.setPointerCapture(e.pointerId)
           }}
           onPointerMove={e => {
-            if (start.current !== null) setPull(Math.max(0, Math.min(36, e.clientY - start.current)))
+            if (start.current !== null) {
+              const pull = Math.max(0, Math.min(36, e.clientY - start.current))
+              e.currentTarget.style.setProperty('--pull', `${pull}px`)
+              e.currentTarget.style.setProperty('--pull-scale', String(1 + pull / 101))
+            }
           }}
           onPointerUp={release}
           onPointerCancel={release}

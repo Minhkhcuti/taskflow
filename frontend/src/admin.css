@@ -449,3 +449,11 @@
     font-size: 13px;
   }
 }
+
+/* The local graphics preference is shared with the workspace and login. */
+:root[data-glass-quality='smooth'] .adminApp :is(.glass,dialog,.option,.segments button) {
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+:root[data-glass-quality='smooth'] .adminApp dialog::backdrop {
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}

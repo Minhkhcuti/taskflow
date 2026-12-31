@@ -4,6 +4,7 @@ import { session, ApiError } from './api'
 import { Brand, Secret, Submit, form, useAction } from './ui'
 import { AuthAmbient } from './auth-ambient'
 import { AuthGlassFilters } from './auth-glass'
+import { GlassQualityControl, useGlassQuality } from './glass-quality'
 import type { Me } from './model'
 import { OtpInput, emptyOtp } from './otp-input'
 import { PasswordRecovery } from './password-recovery'
@@ -39,6 +40,7 @@ function GoogleButton({clientId, onCredential, disabled}: {
   useEffect(() => {
     let active = true
     let resize: ResizeObserver | undefined
+    let renderFrame=0
     let themeObserver: MutationObserver | undefined
     setReady(false); setError('')
     const element=target.current
@@ -65,13 +67,17 @@ function GoogleButton({clientId, onCredential, disabled}: {
         setReady(true)
       }
       render()
-      resize = new ResizeObserver(render)
+      const scheduleRender = () => {
+        if (renderFrame) return
+        renderFrame=requestAnimationFrame(()=>{renderFrame=0;render()})
+      }
+      resize = new ResizeObserver(scheduleRender)
       resize.observe(element)
-      themeObserver = new MutationObserver(render)
+      themeObserver = new MutationObserver(scheduleRender)
       themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
     }).catch(e=>{if(active) setError(e instanceof Error?e.message:'Không tải được Google.')})
     const expiry=setTimeout(()=>{if(active) setRetry(x=>x+1)},270_000)
-    return ()=>{active=false;clearTimeout(expiry);resize?.disconnect();themeObserver?.disconnect();element?.replaceChildren()}
+    return ()=>{active=false;clearTimeout(expiry);cancelAnimationFrame(renderFrame);resize?.disconnect();themeObserver?.disconnect();element?.replaceChildren()}
   },[clientId,retry])
   return <div className="googleArea">
     {!ready && !error && <small>Đang tải Google…</small>}
@@ -83,6 +89,7 @@ type Draft={fullName:string;email:string;password:string}
 export function Login({enter}:{enter:(me:Me)=>void}) {
   const [register,setRegister]=useState(false)
   const [lit,setLit]=useState(false)
+  const quality=useGlassQuality()
   const [opened,setOpened]=useState(false)
   function toggleLamp() {
     if (!lit) setOpened(true)
@@ -161,21 +168,12 @@ export function Login({enter}:{enter:(me:Me)=>void}) {
     })
   }
   return <main className="login authExperience" data-lit={lit}>
-    <AuthGlassFilters panel={glassSurface} active={lit}/>
+    <AuthGlassFilters panel={glassSurface} active={lit && quality === 'detail'}/>
+    <GlassQualityControl compact/>
     <div className="authStageBrand"><Brand/></div>
     <div className="authShell" data-view={view}>
       <AuthAmbient lit={lit} onToggle={toggleLamp}/>
-      <div className="auth authPanel" id="taskflow-auth-panel" data-entry={entry} data-mode={register?'register':'login'} ref={glassSurface} inert={!lit} aria-hidden={!lit}
-        onPointerMove={e=>{
-          if (e.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-          const rect=e.currentTarget.getBoundingClientRect()
-          e.currentTarget.style.setProperty('--glass-x',`${e.clientX-rect.left}px`)
-          e.currentTarget.style.setProperty('--glass-y',`${e.clientY-rect.top}px`)
-        }}
-        onPointerLeave={e=>{
-          e.currentTarget.style.removeProperty('--glass-x')
-          e.currentTarget.style.removeProperty('--glass-y')
-        }}>
+      <div className="auth authPanel" id="taskflow-auth-panel" data-entry={entry} data-mode={register?'register':'login'} ref={glassSurface} inert={!lit} aria-hidden={!lit}>
         <div className="authGlassEdge" aria-hidden="true"/>
         {opened && entry && <aside className="authModeSwitch" aria-label="Chuyển chế độ xác thực">
           <div className="authModeCopy" key={register?'register':'login'}>

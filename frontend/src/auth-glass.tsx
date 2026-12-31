@@ -5,7 +5,7 @@ type Lens = { width: number; height: number; map: string }
 // A neutral RG displacement map bends the image only near the rounded perimeter.
 // It is a mathematical surface, not an image of the glass or of the form.
 function makeLens(width: number, height: number, radius: number, bevel: number): Lens {
-  const factor = Math.min(1, 300 / Math.max(width, height))
+  const factor = Math.min(1, 220 / Math.max(width, height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.max(1, Math.ceil(width * factor))
   canvas.height = Math.max(1, Math.ceil(height * factor))
@@ -38,47 +38,61 @@ function makeLens(width: number, height: number, radius: number, bevel: number):
   return {width,height,map:canvas.toDataURL('image/png')}
 }
 
+// A small bounded cache lets the same login/register geometry reuse its map.
+const maps = new Map<string, Lens>()
+function cachedLens(width:number,height:number,radius:number) {
+  const key=[width,height,radius].join(':')
+  const cached=maps.get(key)
+  if(cached) return cached
+  const result=makeLens(width,height,radius,24)
+  if(maps.size>=4) maps.delete(maps.keys().next().value!)
+  maps.set(key,result)
+  return result
+}
+
 export function AuthGlassFilters({panel,active}: {
   panel:RefObject<HTMLDivElement | null>;active:boolean
 }) {
-  const [lenses,setLenses]=useState<{panel:Lens;field:Lens}>()
+  const [lens,setLens]=useState<Lens>()
   useEffect(()=>{
-    if (!active || !panel.current) return
+    if (!active || !panel.current) {setLens(undefined);return}
     const surface=panel.current
+    const media=window.matchMedia('(min-width: 1000px)')
+    const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)')
+    const reducedTransparency=window.matchMedia('(prefers-reduced-transparency: reduce)')
+    // Older engines may not recognize reduced-transparency. Keep the CSS fallback.
+    const supported=CSS.supports('backdrop-filter','url(#tf-glass-panel)')
     let previous=''
-    let frame=0
+    let timer=0
     const update=()=>{
-      cancelAnimationFrame(frame)
-      frame=requestAnimationFrame(()=>{
-        const width=surface.clientWidth,height=surface.clientHeight
-        const field=surface.querySelector<HTMLElement>('.authContent')
-        const fieldWidth=field?.clientWidth ?? 0
-        if(width<100 || height<100 || fieldWidth<100) return
-        const key=[width,height,fieldWidth].join(':')
+      clearTimeout(timer)
+      if(!media.matches || reducedMotion.matches || reducedTransparency.matches || !supported) {previous='';setLens(undefined);return}
+      timer=window.setTimeout(()=>{
+        // Quantize sizes to avoid creating a new map for tiny layout changes.
+        const width=Math.round(surface.clientWidth/8)*8,height=Math.round(surface.clientHeight/8)*8
+        if(width<100 || height<100) return
+        const radius=parseFloat(getComputedStyle(surface).borderTopLeftRadius)||32
+        const key=[width,height,radius].join(':')
         if(key===previous) return
         previous=key
-        const radius=parseFloat(getComputedStyle(surface).borderTopLeftRadius)||32
-        setLenses({panel:makeLens(width,height,radius,24),
-          field:makeLens(fieldWidth,49,24,11)})
-      })
+        setLens(cachedLens(width,height,radius))
+      },180)
     }
     const observer=new ResizeObserver(update)
     observer.observe(surface)
+    const queries=[media,reducedMotion,reducedTransparency]
+    queries.forEach(q=>q.addEventListener('change',update))
     update()
-    return ()=>{observer.disconnect();cancelAnimationFrame(frame)}
+    return ()=>{observer.disconnect();queries.forEach(q=>q.removeEventListener('change',update));clearTimeout(timer)}
   },[active,panel])
-  // No filters are applied to text, icons or the Google iframe.
+  if(!active || !lens?.map) return null
   return <svg className="authOptics" aria-hidden="true" focusable="false" width="0" height="0">
     <defs>
-      {lenses && Object.entries(lenses).map(([name,lens])=>lens.map && (
-        <filter key={name} id={`tf-glass-${name}`} x="0" y="0" width="100%" height="100%"
-          primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
-          <feImage href={lens.map} x="0" y="0" width="1" height="1"
-            preserveAspectRatio="none" result="lens"/>
-          <feDisplacementMap in="SourceGraphic" in2="lens"
-            scale={name==='panel'?.08:.05} xChannelSelector="R" yChannelSelector="G"/>
-        </filter>
-      ))}
+      <filter id="tf-glass-panel" x="0" y="0" width="100%" height="100%"
+        primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
+        <feImage href={lens.map} x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="lens"/>
+        <feDisplacementMap in="SourceGraphic" in2="lens" scale={.08} xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
     </defs>
   </svg>
 }

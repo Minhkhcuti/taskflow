@@ -1,4 +1,4 @@
-import { useState, useEffect, type ReactNode } from 'react'
+import { useState, useEffect, useLayoutEffect, useCallback, useMemo, lazy, Suspense, type ReactNode } from 'react'
 import {
   Link,
   NavLink,
@@ -25,7 +25,9 @@ import {
   UsersRound,
   ListChecks,
   UserRound,
-  CornerDownLeft,
+  ChevronLeft,
+  Star,
+  Layers3,
   Compass,
   ShieldCheck,
 } from 'lucide-react'
@@ -46,7 +48,13 @@ import {
 import { Context } from './context'
 import { Account, Inbox, Team, Preferences, ProjectSettings } from './people'
 import { Overview, Projects, MyWork } from './overview'
-import { ProjectView } from './project'
+import { CommandPalette, normalizeSearch, type Destination } from './navigation'
+import { SidebarGlass } from './sidebar-glass'
+
+// Board, task editor and drag-and-drop are loaded only when opening a project.
+const ProjectView = lazy(() => import('./project').then(module => ({default:module.ProjectView})))
+const emptyProjects: Project[] = []
+
 
 export function Shell({ toggle }: { toggle: ReactNode }) {
   const self = useData<Me>('/users/me'),
@@ -54,8 +62,10 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
     inbox = useData<Invite[]>('/invitations')
   const nav = useNavigate(),
     loc = useLocation()
-  const [popup, set] = useState(''),
-    [search, find] = useState('')
+  const [popup, set] = useState('')
+  const [workspaceQuery, setWorkspaceQuery] = useState('')
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('tf-sidebar') === 'collapsed')
+  const [pinRevision, setPinRevision] = useState(0)
   const match = useMatch('/w/:wid/*')
   const me = self.data
   const all = spaces.data || []
@@ -67,19 +77,40 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
     all[0]
   const base = '/w/' + w?.id,
     projects = useData<Project[]>('/workspaces/' + w?.id + '/projects', !!w)
-  const items = projects.data || [],
-    active = items.filter((p) => p.status === 'ACTIVE')
+  const items = projects.data || emptyProjects,
+    active = w?.status === 'ACTIVE' ? items.filter((p) => p.status === 'ACTIVE') : []
   const current = items.find(
     (p) =>
       loc.pathname === base + '/p/' + p.id || loc.pathname === base + '/p/' + p.id + '/settings',
   )
   const inviteCount = inbox.data?.filter((i) => i.status === 'PENDING').length
+  const pinKey = 'tf-pins-' + me?.id + '-' + w?.id
+  const pinned = (() => {
+    try {
+      const raw: unknown = JSON.parse(localStorage.getItem(pinKey) || '[]')
+      return Array.isArray(raw) ? raw.filter((id): id is number => typeof id === 'number') : []
+    } catch { return [] }
+  })()
+  // The revision causes a render after a local preference is updated.
+  void pinRevision
+  function togglePin(id: number) {
+    const next = pinned.includes(id) ? pinned.filter(p => p !== id) : [...pinned, id]
+    localStorage.setItem(pinKey, JSON.stringify(next))
+    setPinRevision(n => n + 1)
+  }
+  function toggleSide() {
+    const next = !collapsed
+    setCollapsed(next)
+    localStorage.setItem('tf-sidebar', next ? 'collapsed' : 'expanded')
+  }
+  const ordered = [...active].sort((a,b) => Number(pinned.includes(b.id)) - Number(pinned.includes(a.id)))
+  function openSpaces() { setWorkspaceQuery(''); set('spaces') }
   const close = () => set('')
   useEffect(() => {
     if (w && me) localStorage.setItem('tf-space-' + me.id, String(w.id))
   }, [me, w])
-  useEffect(() => {
-    close()
+  useLayoutEffect(() => {
+    set('')
     window.scrollTo(0, 0)
   }, [loc.pathname])
   useEffect(() => {
@@ -87,7 +118,6 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
       if (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey)) {
         e.preventDefault()
         if (!document.querySelector('dialog[open]')) {
-          find('')
           set('search')
         }
       }
@@ -96,6 +126,10 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
     return () => window.removeEventListener('keydown', shortcut)
   }, [])
   const out = useAction()
+  const createProject = useCallback(() => set('project'), [])
+  const scope = useMemo(() => w && me ? {
+    me, w, base, projects: items, projectsPending: projects.isPending, createProject
+  } : null, [w, me, base, items, projects.isPending, createProject])
   if (!me || !spaces.data)
     return (
       <div className="glass center">
@@ -123,8 +157,10 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
         : current?.name || links.find((i) => i.to === loc.pathname)?.title || 'Tổng quan'
   const sidebar = (
     <>
-      <Brand />
-      <button className="workspace" onClick={() => set('spaces')}>
+      <div className="sideBrand">
+        <Link to={w ? base : '/'} aria-label="TaskFlow"><Brand /></Link>
+      </div>
+      <button className="workspace" title={w?.name || 'Tạo không gian'} aria-label="Chuyển không gian làm việc" onClick={openSpaces}>
         <span className="tile">{w?.name.slice(0, 1).toUpperCase() || '+'}</span>
         <span className="grow crop">
           {w?.name || 'Tạo không gian'}
@@ -134,22 +170,22 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
         </span>
         <ChevronDown size={16} />
       </button>
-      <nav>
+      <nav aria-label="Điều hướng chính">
         {links.map((l) => (
-          <NavLink to={l.to} end key={l.to}>
+          <NavLink to={l.to} end key={l.to} title={l.title} aria-label={l.title}>
             <l.icon />
-            {l.title}
+            <span className="navLabel">{l.title}</span>
           </NavLink>
         ))}
         {me.systemRole === 'ADMIN' && (
-          <NavLink to="/admin">
+          <NavLink to="/admin" title="Quản trị hệ thống" aria-label="Quản trị hệ thống">
             <ShieldCheck />
-            Quản trị hệ thống
+            <span className="navLabel">Quản trị hệ thống</span>
           </NavLink>
         )}
-        <NavLink to="/inbox">
+        <NavLink to="/inbox" title="Lời mời" aria-label="Lời mời">
           <Bell />
-          Lời mời{!!inviteCount && <b className="badge">{inviteCount}</b>}
+          <span className="navLabel">Lời mời</span>{!!inviteCount && <b className="badge">{inviteCount}</b>}
         </NavLink>
       </nav>
       {w && (
@@ -162,19 +198,23 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
               </button>
             )}
           </div>
-          <nav className="shortcuts">
-            {active.map((p) => (
-              <NavLink key={p.id} to={base + '/p/' + p.id}>
-                <ProjectIcon id={p.id} />
-                <span className="crop">{p.name}</span>
-              </NavLink>
+          <nav className="shortcuts" aria-label="Dự án đang mở">
+            {ordered.map((p) => (
+              <div className="sideProject" key={p.id}>
+                <NavLink to={base + '/p/' + p.id} title={p.name} aria-label={p.name}>
+                  <ProjectIcon id={p.id} />
+                  <span className="crop">{p.name}</span>
+                </NavLink>
+                <button type="button" className="icon pinProject" aria-label={(pinned.includes(p.id) ? 'Bỏ ghim ' : 'Ghim ') + p.name}
+                  title={pinned.includes(p.id) ? 'Bỏ ghim dự án' : 'Ghim dự án'} aria-pressed={pinned.includes(p.id)} onClick={() => togglePin(p.id)}><Star size={14}/></button>
+              </div>
             ))}
             {!active.length && <small>Chưa có dự án đang mở</small>}
           </nav>
         </>
       )}
       <div className="profile row">
-        <NavLink to="/account" className="row grow">
+        <NavLink to="/account" className="row grow" title="Tài khoản cá nhân" aria-label="Tài khoản cá nhân">
           <Avatar id={me.id} name={me.fullName} size={38} />
           <span className="crop">
             {me.fullName}
@@ -192,18 +232,30 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
       </div>
     </>
   )
-  const results = [
-    ...links,
-    ...items.map((p) => ({ to: base + '/p/' + p.id, title: p.name, icon: FolderKanban })),
-    { to: '/inbox', title: 'Lời mời', icon: Bell },
-    { to: '/account', title: 'Tài khoản', icon: UserRound },
-  ].filter((x) => x.title.toLowerCase().includes(search.toLowerCase().trim()))
-  const scope = w ? { me, w, base, projects: items, createProject: () => set('project') } : null
+  const destinations: Destination[] = [
+    ...links.map(l => ({id:l.to,title:l.title,group:'Điều hướng',icon:l.icon,run:()=>nav(l.to)})),
+    {id:'/inbox',title:'Lời mời',group:'Điều hướng',icon:Bell,run:()=>nav('/inbox')},
+    {id:'/account',title:'Tài khoản',group:'Điều hướng',icon:UserRound,run:()=>nav('/account')},
+    ...(me.systemRole === 'ADMIN' ? [{id:'/admin',title:'Quản trị hệ thống',group:'Điều hướng',icon:ShieldCheck,run:()=>nav('/admin')}] : []),
+    ...items.map(p => ({id:'project-'+p.id,title:p.name,detail:p.status === 'ARCHIVED' ? 'Đã lưu trữ' : w?.name,
+      group:'Dự án',icon:FolderKanban,run:()=>nav(base+'/p/'+p.id)})),
+    ...all.map(s => ({id:'space-'+s.id,title:s.name,detail:s.status === 'ARCHIVED' ? 'Đã lưu trữ' : roles[s.myRole],
+      group:'Không gian làm việc',icon:Layers3,run:()=>nav('/w/'+s.id)})),
+    ...(w && writable(w) ? [{id:'new-project',title:'Tạo dự án',group:'Hành động',icon:Plus,run:()=>set('project')}] : []),
+    {id:'new-space',title:'Tạo không gian',group:'Hành động',icon:Plus,run:()=>set('space')},
+  ]
   return (
     <Context.Provider value={scope}>
-      <div className="app">
-        <aside className="glass side">{sidebar}</aside>
-        <main className="content">
+      <div className="app dashboardShell" data-collapsed={collapsed}>
+        <a className="skipMain" href="#workspace-content">Đến nội dung</a>
+        <div className="workspaceAtmosphere" aria-hidden="true" />
+        <aside className="glass side" aria-label="Thanh điều hướng">
+          <SidebarGlass route={loc.pathname}>{sidebar}</SidebarGlass>
+          <button type="button" className="icon sideCollapse" aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'} title={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'} aria-expanded={!collapsed} onClick={toggleSide}>
+            {collapsed ? <ChevronRight /> : <ChevronLeft />}
+          </button>
+        </aside>
+        <main className="content" id="workspace-content" tabIndex={-1}>
           <header className="top row">
             <button className="icon glass mobile" aria-label="Menu" onClick={() => set('menu')}>
               <Menu />
@@ -223,7 +275,6 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
               className="glass jump"
               aria-label="Tìm trang và dự án"
               onClick={() => {
-                find('')
                 set('search')
               }}
             >
@@ -232,11 +283,11 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
               <kbd>Ctrl K</kbd>
             </button>
             {toggle}
-            <Link to="/inbox" aria-label="Lời mời" className="glass icon notify">
+            <Link to="/inbox" aria-label="Lời mời" title="Lời mời" className="glass icon notify">
               <Bell />
               {!!inviteCount && <i />}
             </Link>
-            <Link to="/account" className="smallUser">
+            <Link to="/account" className="smallUser" aria-label="Tài khoản cá nhân">
               <Avatar id={me.id} name={me.fullName} size={38} />
             </Link>
           </header>
@@ -264,7 +315,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
                       loc.pathname.endsWith('/settings') ? (
                         <ProjectSettings project={current} key={current.id} />
                       ) : (
-                        <ProjectView project={current} key={current.id} />
+                        <Suspense fallback={<Loading />}><ProjectView project={current} key={current.id} /></Suspense>
                       )
                     ) : (
                       <div className="panel glass">
@@ -317,8 +368,10 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
         )}
         {popup === 'spaces' && (
           <Modal title="Không gian làm việc" close={close}>
-            <div className="options">
-              {all.map((s) => (
+            <input aria-label="Tìm không gian" type="search" placeholder="Tìm không gian…" value={workspaceQuery} onChange={e=>setWorkspaceQuery(e.target.value)}/>
+            <div className="options spaceOptions">
+              {!all.filter(s=>normalizeSearch(s.name).includes(normalizeSearch(workspaceQuery))).length && <p>Không tìm thấy không gian phù hợp.</p>}
+              {all.filter(s=>normalizeSearch(s.name).includes(normalizeSearch(workspaceQuery))).map((s) => (
                 <Link key={s.id} to={'/w/' + s.id} onClick={close} className="option">
                   <span className="tile">{s.name[0].toUpperCase()}</span>
                   <span className="grow crop">
@@ -328,7 +381,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
                       {s.status === 'ARCHIVED' ? ' · Lưu trữ' : ''}
                     </small>
                   </span>
-                  {s.id === w?.id && <Check />}
+                  {s.id === w?.id && <Check aria-label="Đang chọn" />}
                 </Link>
               ))}
             </div>
@@ -360,33 +413,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
             </div>
           </Modal>
         )}
-        {popup === 'search' && (
-          <Modal title="Tìm nhanh" close={close}>
-            <input
-              type="search"
-              value={search}
-              placeholder="Nhập tên dự án hoặc trang…"
-              aria-label="Tìm nhanh"
-              onChange={(e) => find(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && results.length) {
-                  nav(results[0].to)
-                  close()
-                }
-              }}
-            />
-            <div className="options">
-              {results.map((r) => (
-                <Link className="option" key={r.to} to={r.to} onClick={close}>
-                  <r.icon />
-                  <span className="grow crop">{r.title}</span>
-                  <CornerDownLeft />
-                </Link>
-              ))}
-              {!results.length && <Empty title="Không có kết quả" />}
-            </div>
-          </Modal>
-        )}
+        {popup === 'search' && <CommandPalette entries={destinations} close={close}/>}
       </div>
     </Context.Provider>
   )

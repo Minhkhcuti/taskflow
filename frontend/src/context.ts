@@ -4,6 +4,7 @@ export type Scope = {
   me: Me
   w: Space
   projects: Project[]
+  projectsPending: boolean
   base: string
   createProject: () => void
 }
