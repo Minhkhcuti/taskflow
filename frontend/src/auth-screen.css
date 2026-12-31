@@ -22,3 +22,31 @@
 .googleHost {width:100%;min-height:40px;display:flex;justify-content:center;}
 .googleHost.disabled {pointer-events:none;opacity:.6}
 .authWarning {font-size:12px;color:var(--muted);line-height:1.5}
+.auth .authForgot {align-self:flex-end;margin:-5px 0 2px;font-size:13px;font-weight:650}
+.passwordRecovery {min-width:0}
+.recoveryProgress {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:26px}
+.recoveryProgress span {height:3px;border-radius:10px;background:var(--edge)}
+.recoveryProgress span.active {background:var(--accent)}
+.recoveryEmail {overflow-wrap:anywhere}
+.recoveryHint,.authRecoveryNotice {display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.55;color:var(--muted)}
+.recoveryHint svg,.authRecoveryNotice svg {flex:none;margin-top:2px}
+.recoveryHint {margin-top:-3px}
+.recoverySpam {display:block;color:var(--muted);font-size:12px;margin-top:7px}
+.authRecoveryNotice {padding:12px;border:1px solid var(--edge);border-radius:11px;margin:12px 0;color:var(--ink);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.recoverySuccess {color:#2ab46f;background:color-mix(in srgb,#2ab46f 14%,transparent)}
+.auth .recoveryContinue {width:100%;margin-top:16px;justify-content:center}
+/* Keep recovery readable on smaller laptop screens without crowding the fields. */
+.auth:has(.passwordRecovery) {padding-block:30px}
+.passwordRecovery .recoveryProgress {margin-top:20px}
+.passwordRecovery .authStepIcon {width:46px;height:46px;margin-top:14px;border-radius:13px}
+.passwordRecovery .authStepIcon svg {width:23px;height:23px}
+.passwordRecovery h1 {margin-top:20px}
+.passwordRecovery form {margin-top:19px;gap:14px}
+.passwordRecovery .loginSwitch {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 8px;margin-top:18px;text-align:center}
+.passwordRecovery .recoverySpam {flex-basis:100%;margin-top:2px}
+.recoveryNavigation {display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:18px}
+.passwordRecovery .recoveryNavigation .authBack {margin:0}
+@media(max-width:720px){.auth:has(.passwordRecovery){padding-block:25px}}
+.passwordRecovery .recoveryProgress {grid-template-columns:repeat(3,minmax(0,1fr))}
+.recoveryVerified {display:flex;align-items:center;gap:7px;color:var(--ink);font-size:13px;font-weight:600;margin:14px 0 10px}
+.recoveryVerified svg {color:#2ab46f;flex:none}

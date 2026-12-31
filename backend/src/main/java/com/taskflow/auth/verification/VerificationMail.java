@@ -48,10 +48,17 @@ public class VerificationMail {
     public boolean enabled() { return !mode.equals("disabled"); }
 
     public void send(String email, String code) {
+        deliver(email, VerificationEmailContent.SUBJECT,
+                VerificationEmailContent.text(code), VerificationEmailContent.html(code));
+    }
+
+    public void sendPasswordReset(String email, String code) {
+        deliver(email, "TaskFlow | Mã đặt lại mật khẩu",
+                VerificationEmailContent.resetText(code), VerificationEmailContent.resetHtml(code));
+    }
+
+    private void deliver(String email, String subject, String body, String html) {
         if (!enabled()) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"Email verification is not configured");
-        String subject=VerificationEmailContent.SUBJECT;
-        String body=VerificationEmailContent.text(code);
-        String html=VerificationEmailContent.html(code);
         try {
             switch (mode) {
                 case "gmail" -> sendGmail(email,subject,body,html);

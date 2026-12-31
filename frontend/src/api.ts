@@ -21,6 +21,10 @@ const fallback: Record<number, string> = {
   429: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.',
 }
 const vi: Record<string, string> = {
+  'Invalid or expired password reset token': 'Phiên khôi phục đã hết hiệu lực. Vui lòng yêu cầu mã mới.',
+  'Invalid or expired password reset code': 'Mã đặt lại mật khẩu không đúng, hết hạn hoặc đã hết lượt thử.',
+  'New password must be different': 'Mật khẩu mới phải khác mật khẩu hiện tại.',
+  'Too many authentication requests': 'Quá nhiều yêu cầu xác thực. Vui lòng thử lại sau.',
   'Invalid or expired verification code': 'Mã xác thực không đúng, hết hạn hoặc đã hết lượt thử.',
   'Wait before requesting another code': 'Vui lòng đợi ít nhất 60 giây rồi gửi lại mã.',
   'Too many verification emails': 'Đã đạt giới hạn gửi mã trong một giờ.',
@@ -164,7 +168,12 @@ export const session = {
     await obtain('/auth/login', { email, password })
     return api<Me>('/users/me')
   },
-  options: () => send<{ emailRegistrationEnabled: boolean; googleClientId: string }>('/auth/options', 'GET'),
+  options: () => send<{ emailRegistrationEnabled: boolean; googleClientId: string; passwordResetEnabled: boolean }>('/auth/options', 'GET'),
+  passwordResetCode: (email: string) => send<void>('/auth/password-reset-code', 'POST', { email }),
+  verifyPasswordResetCode: (email: string, code: string) =>
+    send<{ resetToken: string }>('/auth/verify-password-reset-code', 'POST', { email, code }),
+  resetPassword: (email: string, resetToken: string, newPassword: string) =>
+    send<void>('/auth/reset-password', 'POST', { email, resetToken, newPassword }),
   registrationCode: (email: string) => send<void>('/auth/registration-code', 'POST', { email }),
   register: (fullName: string, email: string, password: string, code: string) =>
     send('/auth/register', 'POST', { fullName, email, password, code }),

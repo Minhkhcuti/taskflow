@@ -1,0 +1,71 @@
+import { test, expect } from '@playwright/test'
+
+test('password recovery, validation, resend, and return to sign-in', async ({page}) => {
+  let requested=[], verified=[], submitted=[]
+  const grant="A".repeat(43)
+  await page.clock.install()
+  await page.route('**/api/v1/**', async route => {
+    const path=new URL(route.request().url()).pathname
+    if(path.endsWith('/auth/options')) return route.fulfill({json:{emailRegistrationEnabled:true,passwordResetEnabled:true,googleClientId:''}})
+    if(path.endsWith('/auth/refresh')) return route.fulfill({status:401,json:{detail:'Unauthorized'}})
+    if(path.endsWith('/auth/password-reset-code')) {
+      requested.push(route.request().postDataJSON())
+      return route.fulfill({status:204})
+    }
+    if(path.endsWith('/auth/verify-password-reset-code')) {
+      verified.push(route.request().postDataJSON())
+      return verified.length===1
+        ? route.fulfill({status:400,json:{detail:'Invalid or expired password reset code'}})
+        : route.fulfill({json:{resetToken:grant}})
+    }
+    if(path.endsWith('/auth/reset-password')) {
+      submitted.push(route.request().postDataJSON())
+      return route.fulfill({status:204})
+    }
+    return route.fulfill({status:404,json:{detail:'Not found'}})
+  })
+  await page.goto('/')
+  await page.locator('[name=email]').fill('recovery@example.com')
+  await page.getByRole('button',{name:'Quên mật khẩu?'}).click()
+  await expect(page.locator('[name=recoveryEmail]')).toHaveValue('recovery@example.com')
+  await page.getByRole('button',{name:'Gửi mã khôi phục'}).click()
+  await expect(page.getByRole('heading',{name:'Xác thực email'})).toBeVisible()
+  expect(requested).toEqual([{email:'recovery@example.com'}])
+  const cells=page.getByTestId('otp-cells').locator('input')
+  const verify=page.getByRole('button',{name:'Xác thực mã',exact:true})
+  await expect(cells).toHaveCount(6)
+  await expect(verify).toBeDisabled()
+  await expect(cells.first()).toHaveValue('')
+  await expect(page.locator('[name=password]')).toHaveCount(0)
+  await cells.first().fill('123456')
+  await verify.click()
+  await expect(page.getByText('Mã đặt lại mật khẩu không đúng, hết hạn hoặc đã hết lượt thử.')).toBeVisible()
+  await expect(page.locator('[name=password]')).toHaveCount(0)
+  expect(verified[0]).toEqual({email:'recovery@example.com',code:'123456'})
+  await page.clock.fastForward(61_000)
+  await page.getByRole('button',{name:'Gửi lại mã',exact:true}).click()
+  await expect.poll(()=>requested.length).toBe(2)
+  await expect(cells.first()).toHaveValue('')
+  await expect(verify).toBeDisabled()
+  await page.setViewportSize({width:320,height:700})
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
+  await cells.first().fill('012345')
+  await verify.click()
+  await expect(page.getByRole('heading',{name:'Tạo mật khẩu mới'})).toBeVisible()
+  await expect(page.getByText('Email đã được xác thực')).toBeVisible()
+  await expect(cells).toHaveCount(0)
+  const submit=page.getByRole('button',{name:'Đặt lại mật khẩu',exact:true})
+  await page.locator('[name=password]').fill('My-new-password-123')
+  await page.locator('[name=confirm]').fill('My-other-password-123')
+  await submit.click()
+  await expect(page.getByText('Mật khẩu nhập lại chưa khớp.')).toBeVisible()
+  expect(submitted).toHaveLength(0)
+  await page.locator('[name=confirm]').fill('My-new-password-123')
+  await submit.click()
+  await expect(page.getByRole('heading',{name:'Đặt lại thành công'})).toBeVisible()
+  expect(submitted[0]).toEqual({email:'recovery@example.com',resetToken:grant,newPassword:'My-new-password-123'})
+  await page.getByRole('button',{name:'Về trang đăng nhập'}).click()
+  await expect(page.locator('[name=email]')).toHaveValue('recovery@example.com')
+  await expect(page.locator('[name=password]')).toHaveValue('')
+  await expect(page.getByRole('status')).toContainText('Mật khẩu đã được cập nhật')
+})

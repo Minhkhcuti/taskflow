@@ -77,12 +77,13 @@ requires the challenge cookie plus one-time database nonce. A new authoritative
 Gmail/Workspace account is created as USER. An existing email account must
 confirm its existing TaskFlow password once before linking. Subsequently the
 stable Google sub identifies it; email is never used alone to authenticate.
-Locked accounts remain locked. Google-only users have a random unusable local
-password; sign in through Google. Setting a local password for Google-only
-accounts, forgot-password recovery and unlinking are future features.
+Locked accounts remain locked. New Google-only users have a random unusable
+local password; they can set one using [password recovery](password-recovery.md)
+if they control their registered email. Unlinking remains a future feature.
 Google Accounts using a third-party email without Google-hosted domain are
 not supported by this increment. Historical password users are not forced
-to reverify, and their verification timestamp remains NULL until linked.
+to reverify, and their verification timestamp remains NULL until Google is
+linked or a password reset succeeds.
 
 ## API
 - GET /api/v1/auth/options: public provider availability (no secrets)

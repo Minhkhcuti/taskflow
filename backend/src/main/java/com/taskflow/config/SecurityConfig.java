@@ -71,7 +71,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register",
                                 "/api/v1/auth/login", "/api/v1/auth/refresh",
                                 "/api/v1/auth/logout", "/api/v1/auth/registration-code",
-                                "/api/v1/auth/google/challenge", "/api/v1/auth/google").permitAll()
+                                "/api/v1/auth/google/challenge", "/api/v1/auth/google",
+                                "/api/v1/auth/password-reset-code", "/api/v1/auth/verify-password-reset-code", "/api/v1/auth/reset-password").permitAll()
                         .requestMatchers("/api/v1/admin/**").access((authentication, context) -> {
                             var principal = authentication.get();
                             if (!(principal instanceof JwtAuthenticationToken token)) return new AuthorizationDecision(false);
