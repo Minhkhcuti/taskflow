@@ -1,5 +1,6 @@
 // Explicit opt-in. Writes to the local development API only, without database access.
 import { randomBytes } from 'node:crypto'
+import { readCode } from './mailpit.mjs'
 if (!process.argv.includes('--create')) {
   console.log('Chỉ dùng với database phát triển. Chạy npm run demo -- --create để tạo dữ liệu mới.')
   process.exit(0)
@@ -17,7 +18,7 @@ async function call(path, body, token) {
     body: JSON.stringify(body),
   })
   if (!res.ok) throw Error(path + ' ' + res.status + ' ' + (await res.text()))
-  return res.json()
+  return res.status===204?undefined:res.json()
 }
 const key = randomBytes(5).toString('hex')
 const people = []
@@ -30,7 +31,8 @@ for (const [i, fullName] of [
 ].entries()) {
   const email = 'studio-' + key + '-' + i + '@example.com',
     password = randomBytes(20).toString('hex')
-  await call('/auth/register', { fullName, email, password })
+  await call('/auth/registration-code', {email})
+  await call('/auth/register', {fullName,email,password,code:await readCode(email)})
   if (i === 0) console.log('Email: ' + email + '\nMật khẩu: ' + password)
   const { accessToken: token } = await call('/auth/login', { email, password })
   const { id } = await call('/users/me', undefined, token)

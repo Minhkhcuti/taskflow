@@ -37,6 +37,12 @@
         <artifactId>spring-boot-starter-webmvc</artifactId>
     </dependency>
 
+    <!-- SMTP email delivery (Gmail App Password for local development) -->
+    <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-mail</artifactId>
+    </dependency>
+
     <!-- Bean Validation -->
     <dependency>
         <groupId>org.springframework.boot</groupId>

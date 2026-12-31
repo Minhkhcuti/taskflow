@@ -2,6 +2,22 @@ spring:
   application:
     name: taskflow-backend
 
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: "${GMAIL_USERNAME:}"
+    password: "${GMAIL_APP_PASSWORD:}"
+    default-encoding: UTF-8
+    test-connection: false
+    properties:
+      "[mail.smtp.auth]": true
+      "[mail.smtp.starttls.enable]": true
+      "[mail.smtp.starttls.required]": true
+      "[mail.smtp.ssl.checkserveridentity]": true
+      "[mail.smtp.connectiontimeout]": 5000
+      "[mail.smtp.timeout]": 10000
+      "[mail.smtp.writetimeout]": 10000
+
   datasource:
     url: "${DB_URL:jdbc:postgresql://localhost:5432/taskflow_dev}"
     username: "${DB_USERNAME:taskflow_app}"
@@ -26,3 +42,8 @@ taskflow:
     jwt-secret: "${JWT_SECRET}"
     cookie-secure: ${AUTH_COOKIE_SECURE:true}
     allowed-origin: "${AUTH_ORIGIN:http://localhost:5173}"
+    google-client-id: "${GOOGLE_CLIENT_ID:}"
+    mail:
+      mode: "${AUTH_MAIL_MODE:disabled}"
+      api-key: "${BREVO_API_KEY:}"
+      from: "${AUTH_MAIL_FROM:}"

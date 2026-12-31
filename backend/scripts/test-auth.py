@@ -1,4 +1,5 @@
 # Run on a local development database. Creates a disposable test user and sessions.
+from mailpit_helper import request_code
 import json,urllib.request,urllib.error,uuid,concurrent.futures,os
 base=os.environ.get('TASKFLOW_API','http://127.0.0.1:8080/api/v1')
 def req(endpoint, status=200, body=None, token=None,cookie=None,post=False,guard=True,origin=None):
@@ -21,8 +22,9 @@ email=uuid.uuid4().hex+'@example.com'
 password='Testing!'+uuid.uuid4().hex
 body=dict(fullName='Test Person',email=email,password=password)
 req('/health')
+body['code']=request_code(email,base)
 req('/auth/register',201,body)
-req('/auth/register',409,body)
+req('/auth/register',400,body) # one-time code cannot be reused
 req('/users/me',401)
 req('/auth/login',401,dict(email=email,password='wrong'))
 req('/auth/login',401,dict(email='unknown@example.com',password='wrong'))

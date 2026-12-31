@@ -1,4 +1,5 @@
 """API smoke test. Use only a development database; creates test accounts/workspaces."""
+from mailpit_helper import request_code
 import concurrent.futures
 import runpy
 import uuid
@@ -6,11 +7,12 @@ from pathlib import Path
 from datetime import datetime, timedelta
 
 request = runpy.run_path(str(Path(__file__).with_name("test-workspace.py")))["request"]
+BASE = request.__globals__["BASE"]
 
 def account(name):
     email = uuid.uuid4().hex + "@example.com"
     password = "Testing!" + uuid.uuid4().hex
-    request("/auth/register", 201, "POST", {"fullName": name, "email": email, "password": password})
+    request("/auth/register", 201, "POST", {"fullName": name, "email": email, "password": password, "code": request_code(email, BASE)})
     token = request("/auth/login", 200, "POST", {"email": email, "password": password})["accessToken"]
     return token, request("/users/me", token=token)["id"], email
 

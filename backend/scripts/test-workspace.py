@@ -1,4 +1,5 @@
 """Workspace smoke checks: run against a DEV database only (creates test accounts/workspace)."""
+from mailpit_helper import request_code
 import json
 import os
 import urllib.error
@@ -27,7 +28,7 @@ def request(path, expected=200, method="GET", body=None, token=None):
 def account(name):
     email = uuid.uuid4().hex + "@example.com"
     password = "Testing!" + uuid.uuid4().hex
-    request("/auth/register", 201, "POST", {"fullName": name, "email": email, "password": password})
+    request("/auth/register", 201, "POST", {"fullName": name, "email": email, "password": password, "code": request_code(email, BASE)})
     auth = request("/auth/login", 200, "POST", {"email": email, "password": password})
     token = auth["accessToken"]
     return token, request("/users/me", token=token)["id"]

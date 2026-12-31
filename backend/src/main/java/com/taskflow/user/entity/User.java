@@ -31,6 +31,15 @@ public class User {
     public String getSystemRole() { return systemRole; }
     public boolean isEnabled() { return enabled; }
 
+    @Column(name = "email_verified_at")
+    private Instant emailVerifiedAt;
+    @Column(name = "google_subject", unique = true, length = 255)
+    private String googleSubject;
+    public void verifyEmail() { this.emailVerifiedAt = Instant.now(); }
+    public void linkGoogle(String subject) { this.googleSubject = subject; }
+    public String getGoogleSubject() { return googleSubject; }
+    public Instant getEmailVerifiedAt() { return emailVerifiedAt; }
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

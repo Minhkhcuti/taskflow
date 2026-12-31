@@ -1,4 +1,5 @@
 """Final backend API smoke checks. DEV database only; creates test data."""
+from mailpit_helper import request_code
 import concurrent.futures
 import json
 import runpy
@@ -115,7 +116,7 @@ def run():
     email=uuid.uuid4().hex+"@example.com"
     old="Testing!"+uuid.uuid4().hex
     new="Updated!"+uuid.uuid4().hex
-    request("/auth/register",201,"POST",{"fullName":"Password QA","email":email,"password":old})
+    request("/auth/register",201,"POST",{"fullName":"Password QA","email":email,"password":old,"code":request_code(email,BASE)})
     def login(password, expected=200):
         req=urllib.request.Request(BASE+"/auth/login",
             data=json.dumps({"email":email,"password":password}).encode(),

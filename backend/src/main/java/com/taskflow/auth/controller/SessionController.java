@@ -18,12 +18,16 @@ public class SessionController {
     private static final String COOKIE = "taskflow_refresh";
     private final SessionService sessions;
     private final boolean secure;
+    private final com.taskflow.auth.verification.GoogleIdentityService google;
+    private final com.taskflow.auth.verification.AuthRateLimit limit;
     private final String allowedOrigin;
 
-    public SessionController(SessionService sessions,
+    public SessionController(SessionService sessions, com.taskflow.auth.verification.GoogleIdentityService google,
+                             com.taskflow.auth.verification.AuthRateLimit limit,
                              @Value("${taskflow.auth.cookie-secure}") boolean secure,
                              @Value("${taskflow.auth.allowed-origin}") String allowedOrigin) {
         this.sessions = sessions;
+        this.google=google; this.limit=limit;
         this.secure = secure;
         this.allowedOrigin = allowedOrigin;
     }
@@ -35,6 +39,32 @@ public class SessionController {
             @Valid @RequestBody LoginRequest body) {
         checkBrowser(header, origin);
         return respond(sessions.login(body));
+    }
+
+    private static final String GOOGLE_NONCE = "taskflow_google_nonce";
+
+    @PostMapping("/google/challenge")
+    public ResponseEntity<java.util.Map<String,String>> googleChallenge(jakarta.servlet.http.HttpServletRequest req) {
+        checkBrowser(req.getHeader("X-TaskFlow-CSRF"),req.getHeader("Origin"));
+        limit.check("google-challenge",req.getRemoteAddr(),100);
+        String nonce=google.challenge();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+            .header(HttpHeaders.SET_COOKIE,ResponseCookie.from(GOOGLE_NONCE,nonce)
+                .httpOnly(true).secure(secure).sameSite("Strict").path("/api/v1/auth/google").maxAge(Duration.ofMinutes(5)).build().toString())
+            .body(java.util.Map.of("nonce",nonce));
+    }
+
+    public record GoogleRequest(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max=12000) String credential,
+            @jakarta.validation.constraints.Size(max=64) String currentPassword) {
+        @Override public String toString() { return "GoogleRequest[REDACTED]"; }
+    }
+
+    @PostMapping("/google")
+    public ResponseEntity<TokenResponse> googleLogin(@Valid @RequestBody GoogleRequest body,
+            @CookieValue(value=GOOGLE_NONCE,required=false) String nonce, jakarta.servlet.http.HttpServletRequest req) {
+        checkBrowser(req.getHeader("X-TaskFlow-CSRF"),req.getHeader("Origin"));
+        limit.check("google-login",req.getRemoteAddr(),100);
+        return respond(google.login(body.credential(),nonce,body.currentPassword()));
     }
 
     @PostMapping("/refresh")

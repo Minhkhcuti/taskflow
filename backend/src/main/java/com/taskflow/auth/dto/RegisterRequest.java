@@ -21,7 +21,10 @@ public record RegisterRequest(
     @NotBlank(message = "Password is required")
     @Size(min = 12, max = 64,
           message = "Password must contain 12-64 characters")
-    String password
+    String password,
+
+    @NotBlank @jakarta.validation.constraints.Pattern(regexp = "[0-9]{6}")
+    String code
 
 ) {
     public RegisterRequest {
