@@ -19,6 +19,7 @@ export type Status = keyof typeof states
 export type Priority = keyof typeof priorities
 type Lifecycle = 'ACTIVE' | 'ARCHIVED'
 export type Me = {
+  systemRole: 'USER' | 'ADMIN'
   id: number
   fullName: string
   email: string

@@ -22,6 +22,15 @@ public class User {
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
+    @Column(name = "system_role", nullable = false, length = 12, insertable = false, updatable = false)
+    private String systemRole;
+
+    @Column(nullable = false, insertable = false, updatable = false)
+    private boolean enabled;
+
+    public String getSystemRole() { return systemRole; }
+    public boolean isEnabled() { return enabled; }
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

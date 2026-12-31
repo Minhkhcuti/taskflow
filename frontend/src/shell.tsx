@@ -27,6 +27,7 @@ import {
   UserRound,
   CornerDownLeft,
   Compass,
+  ShieldCheck,
 } from 'lucide-react'
 import { EntityForm } from './entity-form'
 import { session, useData } from './api'
@@ -140,6 +141,12 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
             {l.title}
           </NavLink>
         ))}
+        {me.systemRole === 'ADMIN' && (
+          <NavLink to="/admin">
+            <ShieldCheck />
+            Quản trị hệ thống
+          </NavLink>
+        )}
         <NavLink to="/inbox">
           <Bell />
           Lời mời{!!inviteCount && <b className="badge">{inviteCount}</b>}

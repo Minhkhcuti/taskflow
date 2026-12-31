@@ -21,6 +21,11 @@ public interface AuthSessionRepository extends JpaRepository<AuthSession, UUID> 
         """)
     int revokeAllForUser(@Param("userId") Long userId, @Param("now") Instant now);
 
+    @Query("""
+        select (count(s) > 0) from AuthSession s, User u
+        where s.id = :id and s.userId = :userId and u.id = s.userId
+          and u.enabled = true and s.revokedAt is null and s.expiresAt > :now
+        """)
     boolean existsByIdAndUserIdAndRevokedAtIsNullAndExpiresAtAfter(
-            UUID id, Long userId, Instant now);
+            @Param("id") UUID id, @Param("userId") Long userId, @Param("now") Instant now);
 }
