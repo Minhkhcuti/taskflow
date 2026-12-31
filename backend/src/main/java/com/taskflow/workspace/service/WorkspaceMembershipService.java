@@ -39,7 +39,7 @@ public class WorkspaceMembershipService {
         target.changeRole(WorkspaceRole.valueOf(role));
         members.flush();
         var user = users.findById(targetId).orElseThrow();
-        return new WorkspaceMemberResponse(targetId, user.getFullName(), target.getRole(), target.getJoinedAt());
+        return new WorkspaceMemberResponse(targetId, user.getFullName(), target.getRole(), target.getJoinedAt(), user.getAvatarRevision());
     }
 
     @Transactional

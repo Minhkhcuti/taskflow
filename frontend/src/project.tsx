@@ -29,6 +29,7 @@ import {
   CalendarDays,
   CalendarRange,
   ChartGantt,
+  Paperclip,
 } from 'lucide-react'
 import { api, cache, useData } from './api'
 import {
@@ -60,6 +61,7 @@ import {
 import { Details, Editor, Options } from './tasks'
 import { AddProjectMembers, Person } from './project-members'
 import { Schedule } from './schedule'
+import { ProjectFiles } from './files'
 import { currentDay, validDay, type ScheduleView, type CalendarMode } from './schedule-dates'
 
 type Move = (t: Task, status: Status, index: number) => void
@@ -118,7 +120,7 @@ function TaskContent({ t, members }: { t: Task; members: Member[] }) {
         {t.description && <AlignLeft size={14} />}
         {t.status === 'DONE' && <CheckCircle2 size={15} className="green" />}
         <span className="grow" />
-        <Avatar name={byId(members, t.assigneeId)} id={t.assigneeId} size={27} />
+        <Avatar revision={members.find(m=>m.userId===t.assigneeId)?.avatarRevision} name={byId(members, t.assigneeId)} id={t.assigneeId} size={27} />
       </span>
     </>
   )
@@ -317,7 +319,7 @@ function TaskList({ path, members, open }: { path: string; members: Member[]; op
               <PriorityTag t={t} />
               <Due t={t} />
               <State value={t.status} />
-              <Avatar id={t.assigneeId} name={byId(members, t.assigneeId)} />
+              <Avatar revision={members.find(m=>m.userId===t.assigneeId)?.avatarRevision} id={t.assigneeId} name={byId(members, t.assigneeId)} />
             </button>
           ))}
           <Pager page={page} total={data.totalPages} go={set} />
@@ -331,8 +333,9 @@ export function ProjectView({ project: p }: { project: Project }) {
   const [params, set] = useSearchParams()
   const id = Number(params.get('task'))
   const rawView = params.get('view')
-  const view = rawView === 'list' || rawView === 'calendar' || rawView === 'timeline' || rawView === 'gantt' ? rawView : 'board'
+  const view = rawView === 'list' || rawView === 'calendar' || rawView === 'timeline' || rawView === 'gantt' || rawView === 'files' ? rawView : 'board'
   const list = view === 'list'
+  const files = view === 'files'
   const calendarDay = params.get('date')
   const day = validDay(calendarDay) ? calendarDay : currentDay()
   const periodMode = params.get('period')
@@ -367,7 +370,7 @@ export function ProjectView({ project: p }: { project: Project }) {
   const path = '/projects/' + p.id
   const members = useData<Member[]>(path + '/members'),
     people = members.data || []
-  const board = useData<Board>(path + '/board', !list)
+  const board = useData<Board>(path + '/board', !list && !files)
   const locked =
     p.status === 'ARCHIVED' || w.status === 'ARCHIVED' || (!list && !!board.data?.readOnly)
   const settings = base + '/p/' + p.id + '/settings'
@@ -391,7 +394,7 @@ export function ProjectView({ project: p }: { project: Project }) {
     (!term || [t.title, t.description].some((s) => s?.toLowerCase().includes(term.toLowerCase())))
   const uri = path + '/tasks?' + query.toString()
   const clearFilters = () => { choose(''); prio(''); pick(''); search(''); apply('') }
-  const switchView = (nextView: 'board'|'list'|ScheduleView) => {
+  const switchView = (nextView: 'board'|'list'|'files'|ScheduleView) => {
     const next = new URLSearchParams(params)
     if (nextView !== 'board') next.set('view',nextView)
     else next.delete('view')
@@ -408,7 +411,7 @@ export function ProjectView({ project: p }: { project: Project }) {
         <div className="row projectActions">
           <button type="button" className="soft glass project-member-count" aria-label="Thành viên dự án" onClick={()=>setShowMembers(true)}>
             <span className="stack">
-              {people.slice(0, 3).map(m=><Avatar name={m.fullName} key={m.userId} id={m.userId}/>)}
+              {people.slice(0, 3).map(m=><Avatar revision={m.avatarRevision} name={m.fullName} key={m.userId} id={m.userId}/>)}
             </span>
             <span className="member-number">{members.data ? people.length : '…'} thành viên</span>
           </button>
@@ -442,12 +445,13 @@ export function ProjectView({ project: p }: { project: Project }) {
             ['calendar','Lịch',CalendarDays],
             ['timeline','Timeline',CalendarRange],
             ['gantt','Gantt',ChartGantt],
+            ['files','Tệp',Paperclip],
           ] as const).map(([key,label,Icon])=><button key={key} type="button" aria-pressed={view===key} onClick={()=>switchView(key)}>
             <Icon size={17}/>{label}
           </button>)}
         </div>
         <span className="grow" />
-        <label className="q glass">
+        {!files && <><label className="q glass">
           <Search />
           <input
             aria-label="Tìm công việc"
@@ -465,7 +469,7 @@ export function ProjectView({ project: p }: { project: Project }) {
         >
           <SlidersHorizontal />
           Bộ lọc
-        </button>
+        </button></>}
         <button
           title="Làm mới"
           aria-label="Làm mới"
@@ -480,13 +484,13 @@ export function ProjectView({ project: p }: { project: Project }) {
           <RefreshCw className={reload.busy ? 'spin' : ''} />
         </button>
       </div>
-      {filtered && !filters && (
+      {!files && filtered && !filters && (
         <div className="boardActiveFilters" role="status">
           <span>Đang lọc công việc</span>
           <button className="link" onClick={clearFilters}>Xóa lọc</button>
         </div>
       )}
-      {filters && (
+      {!files && filters && (
         <div className="filters subFilters glass">
           <select
             aria-label="Lọc trạng thái"
@@ -540,7 +544,7 @@ export function ProjectView({ project: p }: { project: Project }) {
         </div>
       )}
       <Problem error={members.error} retry={members.refetch} />
-      {list ? (
+      {files ? <ProjectFiles projectId={p.id} open={open}/> : list ? (
         <TaskList key={uri} path={uri} members={people} open={open} />
       ) : board.error ? (
         <Problem error={board.error} retry={board.refetch} />

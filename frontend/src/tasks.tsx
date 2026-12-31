@@ -27,6 +27,7 @@ import {
   useAction,
 } from './ui'
 import { AddProjectMembers, MemberPicker } from './project-members'
+import { Attachments } from './files'
 
 export function Options({ values }: { values: Record<string, string> }) {
   return (
@@ -409,7 +410,7 @@ export function Details({
                 />
               ) : (
                 <span className="row">
-                  <Avatar name={person} id={t.assigneeId} />
+                  <Avatar revision={members.find(m=>m.userId===t.assigneeId)?.avatarRevision} name={person} id={t.assigneeId} />
                   {person || 'Chưa giao'}
                 </span>
               )}
@@ -429,6 +430,7 @@ export function Details({
             Tạo bởi {byId(members, t.creatorId) || 'thành viên #' + t.creatorId} ·{' '}
             {date(t.createdAt, true)}
           </small>
+          <Attachments taskId={id} locked={locked || !t.canEdit}/>
           <Comments id={id} locked={locked} />
         </>
       )}

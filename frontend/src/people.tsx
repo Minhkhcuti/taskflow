@@ -43,6 +43,7 @@ import {
 import { EntityForm } from './entity-form'
 import { AddProjectMembers } from './project-members'
 import { GlassQualityControl } from './glass-quality'
+import { AvatarSettings } from './files'
 
 export function Account({ me }: { me: Me }) {
   const profile = useAction(),
@@ -74,13 +75,7 @@ export function Account({ me }: { me: Me }) {
       </div>
       <div className="split">
         <section className="glass panel">
-          <div className="row">
-            <Avatar id={me.id} size={64} name={me.fullName} />
-            <div className="crop">
-              <h2>{me.fullName}</h2>
-              <small>Tham gia {date(me.createdAt, true)}</small>
-            </div>
-          </div>
+          <AvatarSettings me={me}/>
           <form onSubmit={save} onChange={() => set('')}>
             <label>
               Email
@@ -263,7 +258,7 @@ function Members({ p }: { p?: Project }) {
           const remove = edit && (p || (!self && role !== 'OWNER' && (owner || role === 'MEMBER')))
           return (
             <div key={m.userId} className="line">
-              <Avatar name={m.fullName} id={m.userId} size={40} />
+              <Avatar revision={m.avatarRevision} name={m.fullName} id={m.userId} size={40} />
               <div className="grow">
                 <b>
                   {m.fullName}

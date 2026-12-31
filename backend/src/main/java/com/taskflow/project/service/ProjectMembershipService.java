@@ -42,12 +42,12 @@ public class ProjectMembershipService {
         var rows = members.findAllByIdProjectIdOrderByIdUserIdAsc(projectId);
         if (rows.isEmpty()) return List.of();
         var names = users.findAllById(rows.stream().map(ProjectMember::getUserId).toList())
-                .stream().collect(Collectors.toMap(User::getId, User::getFullName));
+                .stream().collect(Collectors.toMap(User::getId, u -> u));
         var roles = workspaceMembers.findAllById(rows.stream()
                 .map(m -> new WorkspaceMemberId(ctx.project().getWorkspaceId(), m.getUserId())).toList())
                 .stream().collect(Collectors.toMap(WorkspaceMember::getUserId, WorkspaceMember::getRole));
         return rows.stream().map(m -> new ProjectMemberResponse(m.getUserId(),
-                names.get(m.getUserId()), roles.get(m.getUserId()), m.getJoinedAt())).toList();
+                names.get(m.getUserId()).getFullName(), roles.get(m.getUserId()), m.getJoinedAt(), names.get(m.getUserId()).getAvatarRevision())).toList();
     }
 
     @Transactional
@@ -62,8 +62,8 @@ public class ProjectMembershipService {
         }
         var row = members.saveAndFlush(new ProjectMember(ctx.project(), targetId));
         notifications.send(targetId, actorId, ctx.project().getWorkspaceId(), projectId, null, "PROJECT_MEMBER_ADDED", null);
-        String name = users.findById(targetId).orElseThrow().getFullName();
-        return new ProjectMemberResponse(targetId, name, target.getRole(), row.getJoinedAt());
+        var user = users.findById(targetId).orElseThrow();
+        return new ProjectMemberResponse(targetId, user.getFullName(), target.getRole(), row.getJoinedAt(), user.getAvatarRevision());
     }
 
     @Transactional
