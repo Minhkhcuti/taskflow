@@ -14,17 +14,20 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
+import com.taskflow.notification.NotificationService;
 
 @Service
 public class BoardService {
     private final ProjectAccess projects;
     private final TaskAccess access;
     private final TaskRepository tasks;
+    private final NotificationService notifications;
 
-    public BoardService(ProjectAccess projects, TaskAccess access, TaskRepository tasks) {
+    public BoardService(ProjectAccess projects, TaskAccess access, TaskRepository tasks, NotificationService notifications) {
         this.projects = projects;
         this.access = access;
         this.tasks = tasks;
+        this.notifications = notifications;
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -60,6 +63,8 @@ public class BoardService {
         reindex(to, target);
         tasks.flush();
 
+        if (source != target)
+            notifications.taskActivity(task, ctx.project().getWorkspaceId(), actorId, "TASK_STATUS_CHANGED", target.name());
         // Return authoritative snapshot including versions of affected neighbors.
         return response(ctx, columns);
     }

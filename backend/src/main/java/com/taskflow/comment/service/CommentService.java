@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
+import com.taskflow.notification.NotificationService;
 import java.util.stream.Collectors;
 
 @Service
@@ -20,12 +21,14 @@ public class CommentService {
     private final TaskAccess tasks;
     private final ProjectAccess projects;
     private final UserRepository users;
+    private final NotificationService notifications;
 
-    public CommentService(CommentRepository comments, TaskAccess tasks, ProjectAccess projects, UserRepository users) {
+    public CommentService(CommentRepository comments, TaskAccess tasks, ProjectAccess projects, UserRepository users, NotificationService notifications) {
         this.comments = comments;
         this.tasks = tasks;
         this.projects = projects;
         this.users = users;
+        this.notifications = notifications;
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -43,6 +46,7 @@ public class CommentService {
         var ctx = tasks.forWrite(taskId, actorId);
         projects.requireWritable(ctx.project());
         Comment c = comments.saveAndFlush(new Comment(taskId, actorId, request.content().strip()));
+        notifications.taskActivity(ctx.task(), ctx.project().project().getWorkspaceId(), actorId, "TASK_COMMENTED", null);
         return response(c, name(actorId), actorId, ctx.project());
     }
 

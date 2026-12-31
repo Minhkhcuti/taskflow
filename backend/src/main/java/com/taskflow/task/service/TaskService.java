@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
+import java.util.Objects;
+import com.taskflow.notification.NotificationService;
 
 @Service
 public class TaskService {
@@ -19,15 +21,17 @@ public class TaskService {
     private final ProjectMemberRepository members;
     private final TaskAccess access;
     private final TaskOrdering ordering;
+    private final NotificationService notifications;
 
     public TaskService(TaskRepository tasks, TaskSearchRepository search, ProjectAccess projects,
-                       ProjectMemberRepository members, TaskAccess access, TaskOrdering ordering) {
+                       ProjectMemberRepository members, TaskAccess access, TaskOrdering ordering, NotificationService notifications) {
         this.tasks = tasks;
         this.search = search;
         this.projects = projects;
         this.members = members;
         this.access = access;
         this.ordering = ordering;
+        this.notifications = notifications;
     }
 
     @Transactional
@@ -44,6 +48,7 @@ public class TaskService {
         long position = ordering.appendPosition(projectId, status);
         var task = tasks.saveAndFlush(new Task(projectId, actorId, request.assigneeId(), request.title().strip(),
                 description(request.description()), status, priority, request.startDate(), request.dueDate(), position));
+        notifications.assignment(task, ctx.project().getWorkspaceId(), null, actorId);
         return response(task, ctx);
     }
 
@@ -69,10 +74,14 @@ public class TaskService {
         access.requireVersion(ctx.task(), request.version());
         validateDates(request.startDate(), request.dueDate());
         // Fetch ordering rows before editing the managed task (avoid premature auto-flush).
+        var previousStatus = ctx.task().getStatus();
         ordering.changeStatus(ctx.task(), TaskStatus.valueOf(request.status()));
         ctx.task().edit(request.title().strip(), description(request.description()),
                 TaskPriority.valueOf(request.priority()), request.startDate(), request.dueDate());
         tasks.flush();
+        if (!Objects.equals(previousStatus, ctx.task().getStatus()))
+            notifications.taskActivity(ctx.task(), ctx.project().project().getWorkspaceId(), actorId,
+                "TASK_STATUS_CHANGED", ctx.task().getStatus().name());
         return response(ctx.task(), ctx.project());
     }
 
@@ -81,8 +90,12 @@ public class TaskService {
         var ctx = access.forWrite(taskId, actorId);
         access.requireEditor(ctx);
         access.requireVersion(ctx.task(), request.version());
+        var previousStatus = ctx.task().getStatus();
         ordering.changeStatus(ctx.task(), TaskStatus.valueOf(request.status()));
         tasks.flush();
+        if (!Objects.equals(previousStatus, ctx.task().getStatus()))
+            notifications.taskActivity(ctx.task(), ctx.project().project().getWorkspaceId(), actorId,
+                "TASK_STATUS_CHANGED", ctx.task().getStatus().name());
         return response(ctx.task(), ctx.project());
     }
 
@@ -92,8 +105,10 @@ public class TaskService {
         access.requireAdministrator(ctx);
         access.requireVersion(ctx.task(), request.version());
         if (request.assigneeId() != null) validateAssignee(ctx.task().getProjectId(), request.assigneeId());
+        var previous = ctx.task().getAssigneeId();
         ctx.task().assign(request.assigneeId());
         tasks.flush();
+        notifications.assignment(ctx.task(), ctx.project().project().getWorkspaceId(), previous, actorId);
         return response(ctx.task(), ctx.project());
     }
 

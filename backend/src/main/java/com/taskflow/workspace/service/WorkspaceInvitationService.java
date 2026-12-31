@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.Instant;
+import com.taskflow.notification.NotificationService;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -20,15 +21,17 @@ public class WorkspaceInvitationService {
     private final WorkspaceMemberRepository members;
     private final WorkspaceInvitationRepository invitations;
     private final UserRepository users;
+    private final NotificationService notifications;
 
     public WorkspaceInvitationService(WorkspaceAccess access, WorkspaceRepository workspaces,
                                       WorkspaceMemberRepository members, WorkspaceInvitationRepository invitations,
-                                      UserRepository users) {
+                                      UserRepository users, NotificationService notifications) {
         this.access = access;
         this.workspaces = workspaces;
         this.members = members;
         this.invitations = invitations;
         this.users = users;
+        this.notifications = notifications;
     }
 
     @Transactional
@@ -50,6 +53,7 @@ public class WorkspaceInvitationService {
         }
         var invitation = invitations.saveAndFlush(
                 new WorkspaceInvitation(actor.getWorkspace(), recipient.getId(), actorId, now));
+        notifications.send(recipient.getId(), actorId, workspaceId, null, null, "WORKSPACE_INVITED", null);
         return response(invitation, now);
     }
 
@@ -98,6 +102,7 @@ public class WorkspaceInvitationService {
         }
         invitation.resolve(accept ? InvitationStatus.ACCEPTED : InvitationStatus.DECLINED, now);
         invitations.flush();
+        if (accept) notifications.send(invitation.getInvitedBy(), actorId, workspaceId, null, null, "INVITATION_ACCEPTED", null);
         return response(invitation, now);
     }
 

@@ -16,6 +16,8 @@ async function fixture(page,{role='OWNER',failOnce=false}={}){
   await page.route('**/api/v1/**',async route=>{
     const req=route.request(), path=new URL(req.url()).pathname.replace('/api/v1',''), method=req.method()
     const json=value=>route.fulfill({json:value})
+    if(path==='/notifications')return json({items:[],unreadCount:0,nextBeforeId:null})
+    if(path==='/collaboration/watch')return json({dataRevision:'0'.repeat(32),inboxRevision:'0'.repeat(32)})
     if(path==='/auth/refresh')return json({accessToken:'mock'})
     if(path==='/users/me')return json(me)
     if(path==='/workspaces')return json([{...space,myRole:role}])
