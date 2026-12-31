@@ -71,7 +71,7 @@ function App() {
   );
   return (
     <>
-      <Landscape dark={dark} />
+      {(me || me === undefined || error) ? <Landscape dark={dark} /> : null}
       {me ? (
         <Authenticated toggle={toggle} />
       ) : (

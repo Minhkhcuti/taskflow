@@ -35,6 +35,7 @@ test('OTP starts empty, accepts only digits, supports keyboard and paste, resend
     return route.fulfill({status:404,json:{detail:'Not found'}})
   })
   await page.goto('/')
+  await page.getByRole('button',{name:'Dây kéo đèn'}).click()
   await registration(page)
   await expect.poll(()=>values(page)).toEqual(['','','','','',''])
   await expect(digit(page,1)).toBeFocused()
