@@ -1,0 +1,110 @@
+import { test, expect } from '@playwright/test'
+const stamp='2026-12-31T10:00:00Z'
+const me={id:1,fullName:'Thế Tú',email:'owner@example.test',systemRole:'USER',createdAt:stamp,updatedAt:stamp}
+const space={id:7,name:'Studio',description:null,status:'ACTIVE',myRole:'OWNER',createdBy:1,createdAt:stamp,updatedAt:stamp}
+const baseProject={...space,id:21,name:'Website',workspaceId:7,workspaceStatus:'ACTIVE',projectMember:true}
+const task=(id,title,startDate,dueDate,extra={})=>({id,title,startDate,dueDate,projectId:21,description:null,status:'TODO',priority:'MEDIUM',creatorId:1,assigneeId:1,position:id,version:0,createdAt:stamp,updatedAt:stamp,canEdit:true,canAssign:true,canDelete:true,...extra})
+const button=(p,name)=>p.getByRole('button',{name,exact:true})
+async function fixture(page,{archive=false}={}){
+  const project={...baseProject,status:archive?'ARCHIVED':'ACTIVE'}
+  let tasks=[task(31,'Thiết kế qua tháng','2026-12-29','2027-01-06',{status:'IN_PROGRESS'}),task(32,'Hạn nộp',null,'2027-01-04',{priority:'HIGH'}),task(33,'Bắt đầu API','2027-01-05',null),task(34,'Chưa có lịch',null,null),task(35,'Hoàn thành','2027-01-04','2027-01-04',{status:'DONE'})]
+  const calls={create:null,update:null}
+  await page.addInitScript(()=>localStorage.setItem('tf-theme','dark'))
+  await page.route('**/api/v1/**',async route=>{
+    const req=route.request(),url=new URL(req.url()),path=url.pathname.replace('/api/v1',''),method=req.method()
+    const json=value=>route.fulfill({json:value})
+    if(path==='/auth/refresh')return json({accessToken:'mock'})
+    if(path==='/users/me')return json(me)
+    if(path==='/workspaces')return json([space])
+    if(path==='/workspaces/7/projects')return json([project])
+    if(path==='/invitations')return json([])
+    if(path==='/notifications')return json({items:[],unreadCount:0,nextBeforeId:null})
+    if(path==='/collaboration/watch')return json({dataRevision:'0'.repeat(32),inboxRevision:'0'.repeat(32)})
+    if(path==='/projects/21/members')return json([{userId:1,fullName:me.fullName,role:'OWNER',joinedAt:stamp}])
+    if(path==='/projects/21/board')return json({projectId:21,readOnly:archive,revision:'test',columns:['BACKLOG','TODO','IN_PROGRESS','IN_REVIEW','DONE'].map(status=>({status,tasks:tasks.filter(t=>t.status===status)}))})
+    if(path==='/projects/21/tasks'&&method==='POST'){
+      const body=req.postDataJSON();calls.create=body
+      const next=task(99,body.title,body.startDate,body.dueDate,body);tasks.push(next);return json(next)
+    }
+    if(path==='/projects/21/tasks')return json({items:tasks,page:0,size:100,totalElements:tasks.length,totalPages:1})
+    if(/^\/tasks\/\d+$/.test(path)){
+      const id=Number(path.split('/').at(-1)),t=tasks.find(t=>t.id===id)
+      if(method==='PUT'){calls.update=req.postDataJSON();const next={...t,...calls.update,version:t.version+1};tasks=tasks.map(x=>x.id===id?next:x);return json(next)}
+      return json(t)
+    }
+    if(/^\/tasks\/\d+\/comments$/.test(path))return json([])
+    return route.fulfill({status:404,json:{detail:'Not found'}})
+  })
+  await page.goto('/w/7/p/21?view=calendar&date=2027-01-04')
+  return calls
+}
+test('calendar navigation, date boundaries, task details and creation defaults',async({page})=>{
+  const calls=await fixture(page)
+  await expect(page.locator('.schedule-calendar')).toBeVisible()
+  await expect(page.getByRole('button',{name:'Mở Thiết kế qua tháng ngày 2027-01-04',exact:true})).toBeVisible()
+  await expect(page.getByRole('button',{name:'Mở Hạn nộp ngày 2027-01-04',exact:true})).toBeVisible()
+  await expect(page.getByRole('button',{name:'Mở Bắt đầu API ngày 2027-01-06',exact:true})).toHaveCount(0)
+  await button(page,'Tuần').click()
+  await expect(page.locator('.schedule-day')).toHaveCount(7)
+  await button(page,'Ngày').click()
+  await expect(page.locator('.schedule-calendar')).toHaveCount(0)
+  await expect(page.locator('.schedule-agenda .schedule-task-row')).toHaveCount(3)
+  await button(page,'Khoảng sau').click()
+  await expect(page.getByLabel('Đến ngày')).toHaveValue('2027-01-05')
+  await page.reload()
+  await expect(button(page,'Ngày')).toHaveAttribute('aria-pressed','true')
+  await expect(page.getByLabel('Đến ngày')).toHaveValue('2027-01-05')
+  await button(page,'Tháng').click()
+  await button(page,'Tạo công việc ngày 2027-01-12').click()
+  const dialog=page.getByRole('dialog',{name:'Tạo công việc'})
+  await expect(dialog.locator('[name=startDate]')).toHaveValue('2027-01-12')
+  await expect(dialog.locator('[name=dueDate]')).toHaveValue('2027-01-12')
+  await dialog.locator('[name=title]').fill('Tạo từ lịch')
+  await button(dialog,'Tạo công việc').click()
+  await expect(dialog).toHaveCount(0)
+  expect(calls.create.startDate).toBe('2027-01-12')
+  expect(calls.create.dueDate).toBe('2027-01-12')
+  await expect(button(page,'Mở Tạo từ lịch ngày 2027-01-12')).toBeVisible()
+})
+test('timeline and Gantt display clipped intervals, undated tasks and editable schedule',async({page},testInfo)=>{
+  const calls=await fixture(page)
+  await button(page,'Timeline').click()
+  await expect(page.locator('.schedule-timeline .schedule-task-row')).toHaveCount(4)
+  await button(page,'Gantt').click()
+  await button(page,'2 tuần').click()
+  const bar=button(page,'Mở lịch Thiết kế qua tháng')
+  await expect(bar).toBeVisible()
+  expect(await bar.evaluate(el=>el.style.gridColumn)).toBe('1 / 4')
+  await expect(button(page,'Mở lịch Hạn nộp')).toHaveAttribute('data-single','true')
+  expect(await page.locator('.schedule-gantt-track').first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(14)
+  await page.screenshot({path:testInfo.outputPath('gantt.png'),fullPage:true})
+  await button(page,'Xem danh sách').click()
+  await button(page,'Mở Chưa có lịch').click()
+  const dialog=page.getByRole('dialog',{name:'Công việc #34'})
+  await button(dialog,'Sửa').click()
+  await page.locator('[name=startDate]').fill('2027-01-06')
+  await page.locator('[name=dueDate]').fill('2027-01-08')
+  await button(page,'Lưu thay đổi').click()
+  await expect(page.getByRole('dialog',{name:'Công việc #34'})).toBeVisible()
+  expect(calls.update.version).toBe(0)
+  expect(calls.update.dueDate).toBe('2027-01-08')
+  await button(page,'Đóng').click()
+  await expect(page.getByRole('dialog',{name:'Công việc #34'})).toHaveCount(0)
+  await expect(button(page,'Mở lịch Chưa có lịch')).toBeVisible()
+  await page.getByRole('searchbox',{name:'Tìm công việc'}).pressSequentially('Hạn nộp')
+  await expect(page.getByRole('searchbox',{name:'Tìm công việc'})).toHaveValue('Hạn nộp')
+  await expect(page.locator('.schedule-gantt-bar')).toHaveCount(1)
+})
+test('archived project stays read-only and schedule scroll remains inside mobile viewport',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await fixture(page,{archive:true})
+  await expect(page.locator('.schedule-calendar')).toBeVisible()
+  await expect(button(page,'Tạo công việc ngày 2027-01-04')).toHaveCount(0)
+  await expect(page.getByRole('button',{name:'Thêm việc',exact:true})).toHaveCount(0)
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
+  await button(page,'Gantt').click()
+  await expect(page.locator('.schedule-gantt')).toBeVisible()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
+  await button(page,'Mở lịch Thiết kế qua tháng').click()
+  await expect(button(page,'Sửa')).toHaveCount(0)
+})
