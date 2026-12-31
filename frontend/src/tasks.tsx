@@ -28,6 +28,7 @@ import {
 } from './ui'
 import { AddProjectMembers, MemberPicker } from './project-members'
 import { Attachments } from './files'
+import { TaskActivity } from './activity'
 
 export function Options({ values }: { values: Record<string, string> }) {
   return (
@@ -432,6 +433,7 @@ export function Details({
           </small>
           <Attachments taskId={id} locked={locked || !t.canEdit}/>
           <Comments id={id} locked={locked} />
+          <TaskActivity taskId={id}/>
         </>
       )}
     </Modal>

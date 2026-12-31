@@ -29,6 +29,7 @@ public class WorkspaceService {
 
     @Transactional
     public WorkspaceResponse create(Long userId, WorkspaceRequest request) {
+        access.auditActor(userId);
         Workspace workspace = workspaces.save(new Workspace(
                 name(request), description(request), userId));
         members.saveAndFlush(new WorkspaceMember(workspace, userId, WorkspaceRole.OWNER));

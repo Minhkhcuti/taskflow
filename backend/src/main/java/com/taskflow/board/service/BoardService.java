@@ -1,6 +1,7 @@
 package com.taskflow.board.service;
 
 import com.taskflow.board.dto.*;
+import com.taskflow.activity.ActivityActor;
 import com.taskflow.project.service.ProjectAccess;
 import com.taskflow.task.dto.TaskResponse;
 import com.taskflow.task.entity.*;
@@ -22,12 +23,14 @@ public class BoardService {
     private final TaskAccess access;
     private final TaskRepository tasks;
     private final NotificationService notifications;
+    private final ActivityActor activity;
 
-    public BoardService(ProjectAccess projects, TaskAccess access, TaskRepository tasks, NotificationService notifications) {
+    public BoardService(ProjectAccess projects, TaskAccess access, TaskRepository tasks, NotificationService notifications, ActivityActor activity) {
         this.projects = projects;
         this.access = access;
         this.tasks = tasks;
         this.notifications = notifications;
+        this.activity = activity;
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -54,6 +57,7 @@ public class BoardService {
         TaskStatus source = task.getStatus();
         List<Task> from = columns.get(source);
         List<Task> to = columns.get(target);
+        int previousIndex = from.indexOf(task);
         from.remove(task);
         if (request.targetIndex() > to.size()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Target index is out of range");
@@ -65,6 +69,7 @@ public class BoardService {
 
         if (source != target)
             notifications.taskActivity(task, ctx.project().getWorkspaceId(), actorId, "TASK_STATUS_CHANGED", target.name());
+        else activity.reorder(ctx.project().getWorkspaceId(),projectId,task.getId(),previousIndex,request.targetIndex());
         // Return authoritative snapshot including versions of affected neighbors.
         return response(ctx, columns);
     }

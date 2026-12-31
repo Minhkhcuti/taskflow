@@ -30,6 +30,7 @@ import {
   Layers3,
   Compass,
   ShieldCheck,
+  History,
 } from 'lucide-react'
 import { EntityForm } from './entity-form'
 import { session, useData } from './api'
@@ -52,6 +53,7 @@ import { CommandPalette, normalizeSearch, type Destination } from './navigation'
 import { SidebarGlass } from './sidebar-glass'
 import { useCollaboration } from './collaboration'
 import { NotificationBell, NotificationCenter, SyncIndicator, type NotificationInbox } from './notifications'
+import { WorkspaceActivity } from './activity'
 
 // Board, task editor and drag-and-drop are loaded only when opening a project.
 const ProjectView = lazy(() => import('./project').then(module => ({default:module.ProjectView})))
@@ -150,6 +152,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
         { to: base + '/mine', icon: ListChecks, title: 'Việc của tôi' },
         { to: base + '/projects', icon: FolderKanban, title: 'Dự án' },
         { to: base + '/people', icon: UsersRound, title: 'Thành viên' },
+        { to: base + '/activity', icon: History, title: 'Hoạt động' },
         { to: base + '/settings', icon: Settings2, title: 'Cài đặt' },
       ]
     : []
@@ -309,6 +312,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
                 <Route path={base} element={<Overview key={base} />} />
                 <Route path={base + '/mine'} element={<MyWork key={base} />} />
                 <Route path={base + '/people'} element={<Team key={base} />} />
+                <Route path={base + '/activity'} element={<WorkspaceActivity key={base} />} />
                 <Route path={base + '/settings'} element={<Preferences key={base} />} />
                 <Route path={base + '/projects'} element={<Projects key={base} />} />
                 <Route

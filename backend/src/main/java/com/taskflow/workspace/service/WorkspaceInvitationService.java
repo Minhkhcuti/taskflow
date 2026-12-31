@@ -94,6 +94,7 @@ public class WorkspaceInvitationService {
         access.requireActive(workspace);
         Instant now = Instant.now();
         requirePending(invitation, now);
+        access.auditActor(actorId);
         if (accept) {
             if (members.existsInWorkspace(workspaceId, actorId)) {
                 throw conflict("Account is already a workspace member");
