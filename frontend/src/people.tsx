@@ -42,6 +42,7 @@ import {
   refreshAll,
 } from './ui'
 import { EntityForm } from './entity-form'
+import { GlassQualityControl } from './glass-quality'
 
 export function Account({ me }: { me: Me }) {
   const profile = useAction(),
@@ -114,6 +115,7 @@ export function Account({ me }: { me: Me }) {
           </form>
         </section>
       </div>
+      <GlassQualityControl />
     </>
   )
 }

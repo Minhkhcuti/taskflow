@@ -19,6 +19,14 @@ export function PasswordRecovery({ initialEmail, available, onBack }: Props) {
   const [seconds, setSeconds] = useState(0)
   const deadline = useRef(0)
   const a = useAction()
+  const screen = useRef<HTMLElement>(null)
+  const previousStep = useRef(step)
+  useEffect(() => {
+    if (previousStep.current !== step) {
+      previousStep.current = step
+      if (step !== 'otp') screen.current?.querySelector<HTMLElement>('h1')?.focus()
+    }
+  }, [step])
   const complete = digits.every(d => /^[0-9]$/.test(d))
   function clearCode() { setDigits(emptyOtp()); setResetKey(n => n + 1) }
   function cooldown() { deadline.current = Date.now() + 60_000; setSeconds(60) }
@@ -59,10 +67,10 @@ export function PasswordRecovery({ initialEmail, available, onBack }: Props) {
     })
   }
 
-  return <section className="passwordRecovery">
+  return <section ref={screen} className="passwordRecovery" key={step}>
     {step === 'done' ? <>
       <div className="authStepIcon recoverySuccess"><CheckCircle2/></div>
-      <h1>Đặt lại thành công</h1>
+      <h1 tabIndex={-1}>Đặt lại thành công</h1>
       <p role="status">Mật khẩu của bạn đã được cập nhật. Tất cả phiên đăng nhập trước đó đã hết hiệu lực.</p>
       <button type="button" className="primary recoveryContinue" onClick={() => onBack(email, true)}>
         Về trang đăng nhập <ArrowRight/>
@@ -75,19 +83,19 @@ export function PasswordRecovery({ initialEmail, available, onBack }: Props) {
       </div>
       {step === 'email' ? <>
         <div className="authStepIcon"><KeyRound/></div>
-        <h1>Quên mật khẩu?</h1>
+        <h1 tabIndex={-1}>Quên mật khẩu?</h1>
         <p>Nhập email tài khoản TaskFlow để nhận mã khôi phục và tạo mật khẩu mới.</p>
         <form key="recovery-email" onSubmit={sendCode}>
-          <label>Email<input type="email" name="recoveryEmail" autoComplete="email"
+          <label>Email<span className="authGlassField"><input type="email" name="recoveryEmail" autoComplete="email"
             required maxLength={254} placeholder="ban@example.com" value={email}
-            disabled={a.busy} onChange={e=>{setEmail(e.target.value);a.clear()}}/></label>
+            disabled={a.busy} onChange={e=>{setEmail(e.target.value);a.clear()}}/></span></label>
           {available === false && <p className="authWarning">Tính năng khôi phục chưa được cấu hình. Vui lòng liên hệ quản trị viên.</p>}
           {a.problem}
           <Submit busy={a.busy} disabled={available===false}>Gửi mã khôi phục <ArrowRight/></Submit>
         </form>
       </> : step === 'otp' ? <>
         <div className="authStepIcon"><MailCheck/></div>
-        <h1>Xác thực email</h1>
+        <h1 tabIndex={-1}>Xác thực email</h1>
         <p>Nếu tài khoản <strong className="recoveryEmail">{email}</strong> đủ điều kiện, mã 6 số sẽ được gửi đến email. Mã có hiệu lực trong 10 phút.</p>
         <form key="recovery-otp" onSubmit={verify}>
           <OtpInput digits={digits} onChange={d=>{setDigits(d);a.clear()}}
@@ -103,7 +111,7 @@ export function PasswordRecovery({ initialEmail, available, onBack }: Props) {
         </div>
       </> : <>
         <div className="authStepIcon recoverySuccess"><CheckCircle2/></div>
-        <h1>Tạo mật khẩu mới</h1>
+        <h1 tabIndex={-1}>Tạo mật khẩu mới</h1>
         <div className="recoveryVerified"><CheckCircle2 size={16}/><span>Email đã được xác thực</span></div>
         <p>Tạo mật khẩu mới cho <strong className="recoveryEmail">{email}</strong>. Phiên khôi phục có hiệu lực 10 phút.</p>
         <form key="recovery-reset" onSubmit={submit}>

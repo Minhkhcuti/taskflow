@@ -200,6 +200,34 @@ function draw(c: HTMLCanvasElement, night: boolean) {
 }
 export function Landscape({ dark }: { dark: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  useEffect(() => draw(ref.current!, dark), [dark])
+  useEffect(() => {
+    const canvas = ref.current
+    if (!canvas) return
+    let painted = false
+    let frame = 0
+    // The interim sign-in/session loading screen is not a reason to render
+    // a large landscape that the modern auth or workspace will immediately hide.
+    const visibleScene = () => canvas.getClientRects().length > 0 &&
+      !!document.querySelector('.app:not(.dashboardShell), .login:not(.authExperience)')
+    const update = () => {
+      if (painted || frame || !visibleScene()) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        if (!painted && visibleScene()) {
+          draw(canvas, dark)
+          painted = true
+          observer.disconnect()
+          changes.disconnect()
+        }
+      })
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(canvas)
+    const changes = new MutationObserver(update)
+    const root = document.getElementById('root')
+    if (root) changes.observe(root, {childList:true})
+    update()
+    return () => { observer.disconnect(); changes.disconnect(); cancelAnimationFrame(frame) }
+  }, [dark])
   return <canvas ref={ref} className="scene" aria-hidden="true" />
 }
