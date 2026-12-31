@@ -41,7 +41,7 @@ public class SessionService {
     public Result login(LoginRequest request) {
         var account = users.findByEmailForUpdate(request.email());
         String hash = account.map(u -> u.getPasswordHash()).orElse(dummyHash);
-        if (!passwords.matches(request.password(), hash) || account.isEmpty()) {
+        if (!passwords.matches(request.password(), hash) || account.isEmpty() || !account.get().isEnabled()) {
             throw unauthorized();
         }
 
@@ -56,6 +56,7 @@ public class SessionService {
     @Transactional
     public Result refresh(String raw) {
         AuthSession session = activeSession(raw);
+        if (!users.existsByIdAndEnabledTrue(session.getUserId())) throw unauthorized();
         String next = RefreshTokens.generate();
         session.rotate(RefreshTokens.hash(next));
         return result(session, next);

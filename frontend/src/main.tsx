@@ -1,14 +1,15 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, useNavigate } from 'react-router-dom'
+import { BrowserRouter, useNavigate, useLocation } from 'react-router-dom'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { ArrowRight, Moon, Sun } from 'lucide-react'
 import '@fontsource-variable/inter/index.css'
-import { session, onExpiry, cache, ApiError } from './api'
+import { session, onExpiry, cache, ApiError, useData } from './api'
 import type { Me } from './model'
 import { Brand, Secret, Submit, form, Loading, Problem, useAction } from './ui'
 import { Landscape } from './scenery'
 import { Shell } from './shell'
+import { AdminPortal } from './admin'
 import './style.css'
 
 function Login({ enter }: { enter: (me: Me) => void }) {
@@ -96,6 +97,24 @@ function Login({ enter }: { enter: (me: Me) => void }) {
     </main>
   )
 }
+function Authenticated({ toggle }: { toggle: React.ReactNode }) {
+  const loc = useLocation()
+  const profile = useData<Me>('/users/me')
+  if (!loc.pathname.startsWith('/admin')) return <Shell toggle={toggle} />
+  if (profile.error)
+    return (
+      <div className="glass center">
+        <Problem error={profile.error} retry={profile.refetch} />
+      </div>
+    )
+  if (!profile.data)
+    return (
+      <div className="glass center">
+        <Loading />
+      </div>
+    )
+  return <AdminPortal me={profile.data} toggle={toggle} />
+}
 function App() {
   const [me, set] = useState<Me | null>(),
     [error, failure] = useState<unknown>()
@@ -135,7 +154,7 @@ function App() {
     <>
       <Landscape dark={dark} />
       {me ? (
-        <Shell toggle={toggle} />
+        <Authenticated toggle={toggle} />
       ) : (
         <>
           {toggle}
@@ -166,3 +185,5 @@ createRoot(document.getElementById('root')!).render(
 import './layout.css'
 import './board.css'
 import './workbench.css'
+
+import './admin.css'

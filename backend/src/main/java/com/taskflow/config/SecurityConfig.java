@@ -2,6 +2,9 @@ package com.taskflow.config;
 
 import com.taskflow.auth.repository.AuthSessionRepository;
 import com.taskflow.auth.security.JwtService;
+import com.taskflow.user.repository.UserRepository;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -56,7 +59,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, UserRepository users) throws Exception {
         return http
                 // Bearer-only protected API. Cookie endpoints have explicit
                 // custom-header and origin validation in SessionController.
@@ -68,6 +71,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register",
                                 "/api/v1/auth/login", "/api/v1/auth/refresh",
                                 "/api/v1/auth/logout").permitAll()
+                        .requestMatchers("/api/v1/admin/**").access((authentication, context) -> {
+                            var principal = authentication.get();
+                            if (!(principal instanceof JwtAuthenticationToken token)) return new AuthorizationDecision(false);
+                            return new AuthorizationDecision(users.existsByIdAndSystemRoleAndEnabledTrue(
+                                    Long.valueOf(token.getToken().getSubject()), "ADMIN"));
+                        })
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(o -> o.jwt(j -> {}))
                 .build();
