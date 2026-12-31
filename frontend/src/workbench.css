@@ -1,0 +1,500 @@
+/* Workbench. Frosted surfaces around the board, anchored text on quiet cards. */
+:root {
+  --ink: #192431;
+  --muted: #435365;
+  --faint: #536475;
+  --accent: #075fac;
+  --good: #12763c;
+  --line: #253b5424;
+  --stroke: #ffffffc7;
+  --pane: #fafeffb0;
+  --side: #eff6fbb3;
+  --paper: #ffffffef;
+  --field: #ffffffad;
+  --veil: #f6f9fd69;
+  --hover: #ffffffc4;
+  --radius: 16px;
+  --gap: 16px;
+  --edge: #223e591d;
+  --button: #f7fafcbb;
+  --highlight: #15803d;
+  --selected: #136cc7;
+  --gloss: inset 0 1px 0 #ffffffed, inset 1px 0 0 #ffffff59, inset 0 -1px 0 #eff8ff85;
+  --float: 0 2px 4px -2px #1f345515, 0 9px 28px -18px #253b5829;
+}
+:root[data-theme='dark'] {
+  --ink: #eef4fa;
+  --muted: #c0ccdb;
+  --faint: #a5b5c8;
+  --accent: #83c4ff;
+  --line: #bdd8ed24;
+  --stroke: #e1f1ff30;
+  --pane: #131f2bb5;
+  --side: #0e1a28bf;
+  --paper: #1b2633f5;
+  --field: #0b142184;
+  --hover: #d9eaff1a;
+  --veil: #08132480;
+  --edge: #c1d9f024;
+  --button: #233043af;
+  --highlight: #228342;
+  --selected: #65b7ff;
+  --gloss: inset 0 1px 0 #f5ffff1a, inset 1px 0 0 #ffffff05;
+  --float: 0 2px 10px #05080f12;
+}
+body:has(.app) .scene {
+  filter: saturate(0.85);
+}
+body:has(.app) #root:before {
+  background: linear-gradient(180deg, var(--veil), transparent 80%), var(--veil);
+  backdrop-filter: blur(1.5px);
+}
+.glass,
+dialog {
+  background-clip: padding-box;
+}
+.top {
+  padding: 7px 10px 7px 17px;
+  border: 1px solid var(--stroke);
+  background: linear-gradient(120deg, var(--pane), var(--side));
+  backdrop-filter: blur(26px) saturate(155%);
+  border-radius: 17px;
+  box-shadow: var(--gloss), var(--float);
+  gap: 8px;
+}
+.crumb {
+  font-size: 14px;
+  gap: 7px;
+}
+.crumb a:hover,
+.projectCard:hover h3,
+.workRow:hover b {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.crumb strong {
+  font-weight: 630;
+}
+.icon.glass,
+.soft.glass,
+.jump.glass,
+.q.glass,
+.soft,
+.primary,
+.dangerButton {
+  border-radius: 9px;
+  min-height: 35px;
+  border: 1px solid var(--edge);
+  box-shadow:
+    inset 0 1px 0 #ffffff1f,
+    0 1px 2px #111a250a;
+}
+.icon.glass,
+.soft.glass,
+.jump.glass,
+.soft {
+  background: var(--button);
+}
+.icon.glass {
+  width: 35px;
+  height: 35px;
+}
+.primary,
+.dangerButton,
+.soft {
+  padding: 0 13px;
+}
+.primary {
+  background: linear-gradient(175deg, #ffffff0d, transparent 68%), var(--highlight);
+  border-color: #0d592889;
+  color: white;
+  font-weight: 620;
+}
+.primary:hover:not(:disabled) {
+  box-shadow: 0 2px 6px #0c472524;
+}
+.jump.glass {
+  justify-content: start;
+  gap: 9px;
+  font-size: 12px;
+  width: 215px;
+}
+.jump kbd {
+  margin-left: auto;
+}
+#root > .theme,
+.auth .primary {
+  border-radius: 13px;
+}
+.auth {
+  border: 1px solid var(--stroke);
+  border-radius: 28px;
+}
+.brand img {
+  filter: grayscale(1) contrast(1.75);
+  width: 32px;
+}
+[data-theme='dark'] .brand img {
+  filter: grayscale(1) brightness(1.1);
+}
+.brand {
+  font-size: 21px;
+  letter-spacing: -0.8px;
+}
+h1 {
+  font-size: clamp(25px, 2vw, 32px);
+  font-weight: 660;
+  letter-spacing: -0.035em;
+}
+h2 {
+  font-size: 17px;
+  font-weight: 650;
+}
+.side {
+  border-radius: 20px;
+  padding: 21px 13px 14px;
+}
+.side > .brand {
+  margin-bottom: 24px;
+}
+.workspace {
+  border-radius: 12px;
+  min-height: 56px;
+  margin-bottom: 17px;
+  background: var(--field);
+  border-color: var(--edge);
+}
+.tile {
+  background: linear-gradient(155deg, #168772, #075544);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+nav {
+  gap: 3px;
+}
+nav a,
+nav a.active {
+  position: relative;
+  border-radius: 9px;
+  min-height: 38px;
+  padding: 8px 12px;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink);
+}
+nav a.active {
+  background: var(--hover);
+  border: 1px solid var(--edge);
+  box-shadow: 0 1px 3px #14263b08;
+  font-weight: 630;
+}
+nav a.active:before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 8px;
+  background: var(--selected);
+}
+nav a svg {
+  color: var(--muted);
+  width: 17px;
+  height: 17px;
+}
+nav a.active svg {
+  color: var(--accent);
+}
+.shortcuts .projectIcon {
+  border-radius: 6px;
+  width: 22px;
+  height: 22px;
+}
+.shortcuts .projectIcon svg {
+  color: var(--fg);
+}
+.cap {
+  font-size: 11px;
+  letter-spacing: 0.075em;
+}
+.panel,
+.metric {
+  border-radius: 15px;
+}
+.projectCard {
+  padding: 18px;
+}
+.projectCard:hover {
+  background: var(--pane);
+  transform: translateY(-2px);
+}
+.progress {
+  height: 5px;
+}
+.progress i {
+  background: linear-gradient(90deg, #28a461, #19a883);
+}
+.metric strong,
+.ring strong {
+  font-weight: 660;
+  font-size: 26px;
+}
+.metric .projectIcon {
+  background: transparent;
+  color: var(--muted);
+  width: 25px;
+}
+.metric .projectIcon svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.65;
+}
+.metric:last-child .projectIcon {
+  color: var(--danger);
+}
+.sectionTitle {
+  margin-top: 23px;
+}
+.workRow {
+  padding: 13px 0;
+}
+.workRow b {
+  font-size: 13px;
+}
+input,
+select,
+textarea,
+.field input {
+  border-radius: 9px;
+}
+.pill {
+  font-size: 11px;
+  border: 1px solid var(--line);
+}
+dialog {
+  border-radius: 19px;
+}
+.segments.glass {
+  border-radius: 10px;
+  gap: 1px;
+  padding: 3px;
+  border: 1px solid var(--edge);
+  background: var(--side);
+  box-shadow: var(--gloss);
+}
+.segments button,
+.segments button[aria-pressed='true'] {
+  border-radius: 7px;
+  min-height: 30px;
+  font-size: 13px;
+}
+.segments button[aria-pressed='true'] {
+  box-shadow: 0 1px 3px #13294512;
+  border-color: var(--edge);
+  color: var(--ink);
+}
+.q.glass {
+  background: var(--field);
+  height: 36px;
+  width: 230px;
+}
+.filters {
+  gap: 8px;
+  margin-bottom: 15px;
+}
+.subFilters {
+  border-radius: 13px;
+}
+.column {
+  border-radius: 15px;
+  gap: 9px;
+  padding: 0 10px 11px;
+  --blur: 20px;
+  background: linear-gradient(135deg, var(--pane), var(--side));
+  box-shadow:
+    var(--gloss),
+    0 3px 10px #334a6210;
+}
+.column > header {
+  padding: 10px 0 2px 5px;
+  gap: 8px;
+}
+.column > header h3 {
+  font-size: 14px;
+  font-weight: 630;
+}
+.column .count {
+  font:
+    600 11px/18px 'Inter Variable',
+    sans-serif;
+  background: var(--line);
+  padding: 0 6px;
+}
+.dot {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--status);
+  background: color-mix(in srgb, var(--status) 15%, transparent);
+  box-shadow: none;
+}
+.BACKLOG {
+  --status: #7c8a99;
+}
+.TODO {
+  --status: #3185d9;
+}
+.IN_PROGRESS {
+  --status: #de8a18;
+}
+.IN_REVIEW {
+  --status: #9161dc;
+}
+.DONE {
+  --status: #17a364;
+}
+.taskCard,
+.taskCard:hover,
+.ghost {
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  box-shadow:
+    0 1px 2px #172a3b0b,
+    0 2px 5px #1b2d3a04;
+  gap: 9px;
+  padding: 13px;
+}
+.taskCard:hover {
+  border-color: var(--selected);
+  transform: none;
+  box-shadow: 0 2px 9px #1169b317;
+}
+.ghost {
+  transform: rotate(2deg);
+  box-shadow: 0 10px 28px #0b203c33;
+}
+.cardTitle {
+  line-height: 1.45;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.013em;
+}
+.taskNum {
+  font:
+    12px/18px 'Inter Variable', sans-serif;
+}
+.priority {
+  font-size: 10.5px;
+  padding: 2px 8px;
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  font-weight: 590;
+}
+.priority svg {
+  display: none;
+}
+.taskInfo {
+  padding-top: 3px;
+}
+.due {
+  font-size: 11.5px;
+}
+.addTask {
+  font-size: 12px;
+  border-radius: 8px;
+}
+@media (min-width: 1200px) {
+  .app {
+    padding: 16px;
+    gap: 20px;
+    grid-template-columns: 222px minmax(0, 1fr);
+  }
+  .side {
+    top: 16px;
+    height: calc(100dvh - 32px);
+  }
+  .kanban {
+    gap: 12px;
+    grid-template-columns: repeat(5, minmax(184px, 1fr));
+  }
+  .column {
+    min-height: max(390px, calc(100dvh - 266px));
+  }
+}
+@media (max-width: 820px) {
+  .jump.glass {
+    width: 35px;
+    height: 35px;
+    justify-content: center;
+    padding: 0;
+  }
+  .top {
+    padding: 7px;
+    gap: 6px;
+  }
+  .crumb {
+    font-size: 13px;
+  }
+}
+@media (max-width: 640px) {
+  .top {
+    margin-bottom: 19px;
+  }
+  .taskCard {
+    padding: 15px;
+  }
+  .cardTitle {
+    font-size: 15px;
+  }
+  .column {
+    padding: 0 11px 12px;
+  }
+  .app {
+    padding-inline: 12px;
+  }
+  .kanban {
+    margin-inline: -12px;
+  }
+  .boardTools .q.glass {
+    flex-basis: 100%;
+    width: 100%;
+  }
+  .boardTools .segments button {
+    padding-inline: 7px;
+  }
+  .boardTools .soft.glass {
+    padding-inline: 10px;
+  }
+  .metric {
+    gap: 8px;
+  }
+  .metric .projectIcon {
+    width: 19px;
+  }
+  .metric .projectIcon svg {
+    width: 17px;
+  }
+  .crumb a {
+    padding-left: 4px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  dialog,
+  .taskCard,
+  .column,
+  .top,
+  .side,
+  .auth {
+    background: Canvas;
+    backdrop-filter: none;
+  }
+  .scene {
+    visibility: hidden;
+  }
+  body {
+    background: Canvas;
+  }
+}
