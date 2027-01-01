@@ -23,7 +23,7 @@ const categoryInfo={
   WORKSPACE:{label:'Không gian',Icon:Building2},
   INVITATION:{label:'Lời mời',Icon:Mail},
 }
-const fields:Record<string,string>={NAME:'tên',TITLE:'tiêu đề',DESCRIPTION:'mô tả',STATUS:'trạng thái',PRIORITY:'mức ưu tiên',ASSIGNEE:'người phụ trách',START_DATE:'ngày bắt đầu',DUE_DATE:'hạn hoàn thành',ROLE:'vai trò',POSITION:'vị trí',LABEL:'nhãn',LABEL_COLOR:'màu nhãn',SUBTASK:'việc con',SUBTASK_DONE:'tiến độ việc con',TIME_ESTIMATE:'ước tính thời gian',TIME_ENTRY:'phiên thời gian',TIME_STARTED:'timer',TIME_STOPPED:'timer',AUTOMATION:'tự động hóa',DEPENDENCY:'phụ thuộc',MILESTONE:'cột mốc',MILESTONE_DATE:'hạn cột mốc',MILESTONE_DESCRIPTION:'mô tả cột mốc',MILESTONE_LINK:'cột mốc'}
+const fields:Record<string,string>={CUSTOM_FIELD:'trường tùy chỉnh',CUSTOM_VALUE:'giá trị trường tùy chỉnh',NAME:'tên',TITLE:'tiêu đề',DESCRIPTION:'mô tả',STATUS:'trạng thái',PRIORITY:'mức ưu tiên',ASSIGNEE:'người phụ trách',START_DATE:'ngày bắt đầu',DUE_DATE:'hạn hoàn thành',ROLE:'vai trò',POSITION:'vị trí',LABEL:'nhãn',LABEL_COLOR:'màu nhãn',SUBTASK:'việc con',SUBTASK_DONE:'tiến độ việc con',TIME_ESTIMATE:'ước tính thời gian',TIME_ENTRY:'phiên thời gian',TIME_STARTED:'timer',TIME_STOPPED:'timer',AUTOMATION:'tự động hóa',DEPENDENCY:'phụ thuộc',MILESTONE:'cột mốc',MILESTONE_DATE:'hạn cột mốc',MILESTONE_DESCRIPTION:'mô tả cột mốc',MILESTONE_LINK:'cột mốc'}
 const statusText:Record<string,string>={...states,...invites,ACTIVE:'Đang hoạt động',ARCHIVED:'Đã lưu trữ'}
 function value(e:ActivityEvent, text:string|null){
   if(text===null)return e.field==='ASSIGNEE'?'Chưa giao':'Chưa đặt'
