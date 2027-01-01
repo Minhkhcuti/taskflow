@@ -22,6 +22,12 @@ const fallback: Record<number, string> = {
   429: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.',
 }
 const vi: Record<string, string> = {
+  'Document not found':'Không tìm thấy tài liệu.',
+  'Document changed; reload before saving':'Tài liệu đã thay đổi trên máy chủ. Tải bản mới hoặc xuất bản nháp trước.',
+  'Document limit reached':'Dự án đã đạt giới hạn 200 tài liệu.',
+  'Invalid document title':'Tên tài liệu không hợp lệ.',
+  'Invalid document content':'Nội dung tài liệu không hợp lệ hoặc vượt giới hạn.',
+  'Document preview unavailable':'Không thể xem trước tệp này. Bạn vẫn có thể tải xuống.',
   'Export size limit exceeded':'Dữ liệu vượt giới hạn xuất. Hãy chọn dự án, lọc công việc hoặc bỏ tệp đính kèm.',
   'Exports are busy':'Hệ thống đang xử lý gói dữ liệu khác. Thử lại sau.',
   'Invalid export filters':'Bộ lọc xuất dữ liệu chưa hợp lệ.',

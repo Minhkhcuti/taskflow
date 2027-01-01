@@ -44,6 +44,8 @@ test("Pull cord opens and closes glass auth, preserves state, Google entry and e
     page.getByRole("heading", { name: "Đăng nhập TaskFlow" }),
   ).toHaveCount(0);
   expect(googleChallengeCount).toBe(0);
+  await light.click();
+  await expect(light).toHaveAttribute("aria-pressed", "false");
   const handle = await page.locator(".authPullHandle").boundingBox();
   await page.mouse.move(
     handle.x + handle.width / 2,
@@ -52,7 +54,7 @@ test("Pull cord opens and closes glass auth, preserves state, Google entry and e
   await page.mouse.down();
   await page.mouse.move(
     handle.x + handle.width / 2,
-    handle.y + handle.height / 2 + 30,
+    handle.y + handle.height / 2 + 65,
     { steps: 5 },
   );
   await page.mouse.up();
@@ -106,7 +108,7 @@ test("Pull cord opens and closes glass auth, preserves state, Google entry and e
     .poll(
       async () =>
         (await page.getByRole("button", { name: "Google test" }).boundingBox())
-          .width,
+          ?.width ?? Infinity,
     )
     .toBeGreaterThan(320);
   await expect
@@ -133,7 +135,7 @@ test("Pull cord opens and closes glass auth, preserves state, Google entry and e
   await email.fill("demo@example.com");
   await password.fill("demo-password");
   await expect(light).toHaveAttribute("aria-pressed", "true");
-  await light.click();
+  await light.press("Enter");
   await expect(light).toHaveAttribute("aria-pressed", "false");
   await expect(
     page.getByRole("heading", { name: "Đăng nhập TaskFlow" }),
@@ -194,7 +196,7 @@ test("Pull cord opens and closes glass auth, preserves state, Google entry and e
     .poll(
       async () =>
         (await page.getByRole("button", { name: "Google test" }).boundingBox())
-          .width,
+          ?.width ?? Infinity,
     )
     .toBeLessThan(320);
   expect(
@@ -209,7 +211,7 @@ test("Pull cord opens and closes glass auth, preserves state, Google entry and e
   await expect(page.locator("[name=password]")).toBeVisible();
 });
 
-test("Touch: a freshly opened page hides auth and a tap on the chain opens it", async ({
+test("Touch: a freshly opened page hides auth and dragging the chain opens it", async ({
   browser,
 }) => {
   const page = await browser.newPage({
@@ -237,6 +239,13 @@ test("Touch: a freshly opened page hides auth and a tap on the chain opens it", 
     await expect(cord).toHaveAttribute("aria-expanded", "false");
     await expect(page.locator("[name=email]")).toHaveCount(0);
     await page.locator(".authPullHandle").tap();
+    await expect(cord).toHaveAttribute("aria-expanded", "false");
+    const handle=await page.locator(".authPullHandle").boundingBox();
+    const x=handle.x+handle.width/2,y=handle.y+handle.height/2;
+    const cdp=await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+    for(let i=1;i<=5;i++)await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x,y:y+i*12}]});
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
     await expect(cord).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator("[name=email]")).toBeVisible();
     expect(

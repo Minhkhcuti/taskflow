@@ -38,6 +38,10 @@ function value(e:ActivityEvent, text:string|null){
 }
 function sentence(e:ActivityEvent){
   const name=categoryInfo[e.category]?.label.toLowerCase()||'dữ liệu'
+  if(e.field==='DOCUMENT_CREATED')return 'đã tạo tài liệu'
+  if(e.field==='DOCUMENT_TITLE')return 'đã đổi tên tài liệu'
+  if(e.field==='DOCUMENT_ARCHIVED')return 'đã lưu trữ tài liệu'
+  if(e.field==='DOCUMENT_RESTORED')return 'đã khôi phục tài liệu'
   if(e.field==='TASK_RESTORED')return 'đã khôi phục công việc'
   if(e.field==='TASK_PURGED')return 'đã xóa vĩnh viễn công việc'
   if(e.field==='DEPENDENCY')return e.oldValue===null?'đã thêm việc tiên quyết cho công việc':'đã gỡ việc tiên quyết khỏi công việc'
