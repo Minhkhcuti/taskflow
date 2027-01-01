@@ -4,6 +4,7 @@ import { BarChart3, ChevronRight, RefreshCw } from 'lucide-react'
 import { useData } from './api'
 import { Loading, Problem } from './ui'
 import type { AdminStats } from './admin'
+import { AdminExportButton } from './admin-export'
 
 const fmt = new Intl.NumberFormat('vi-VN')
 const modes = {
@@ -62,7 +63,7 @@ export function AdminTrend(){
   const active=buckets.find(b=>b.start===selected)
   const label=(b:Bucket)=>b.start===b.end?dayLabel(b.start):dayLabel(b.start)+'–'+dayLabel(b.end)
   return <section className="glass panel adminPanel adminTrend">
-    <div className="adminPanelTitle"><div><h2><BarChart3 size={18}/> Hoạt động theo thời gian</h2><p className="adminChartSub">Số lượng tạo mới · giờ Việt Nam</p></div><div className="row adminChartActions"><div className="segments glass adminSegments" role="group" aria-label="Khoảng thời gian">{[7,30,90].map(n=><button type="button" key={n} aria-pressed={days===n} onClick={()=>{setDays(n);setSelected(null)}}>{n} ngày</button>)}</div><button type="button" className="icon glass" title="Cập nhật biểu đồ" aria-label="Cập nhật biểu đồ" disabled={q.isFetching} onClick={()=>void q.refetch()}><RefreshCw size={17}/></button></div></div>
+    <div className="adminPanelTitle"><div><h2><BarChart3 size={18}/> Hoạt động theo thời gian</h2><p className="adminChartSub">Số lượng tạo mới · giờ Việt Nam</p></div><div className="row adminChartActions"><AdminExportButton kind="analytics" days={days} disabled={!q.data||!!q.error||q.isFetching}/><div className="segments glass adminSegments" role="group" aria-label="Khoảng thời gian">{[7,30,90].map(n=><button type="button" key={n} aria-pressed={days===n} onClick={()=>{setDays(n);setSelected(null)}}>{n} ngày</button>)}</div><button type="button" className="icon glass" title="Cập nhật biểu đồ" aria-label="Cập nhật biểu đồ" disabled={q.isFetching} onClick={()=>void q.refetch()}><RefreshCw size={17}/></button></div></div>
     <div className="adminChartToolbar"><div className="segments glass adminSegments" role="group" aria-label="Chỉ số theo thời gian">{(Object.keys(metrics) as Metric[]).map(k=><button type="button" key={k} aria-pressed={metric===k} onClick={()=>setMetric(k)}>{metrics[k]}</button>)}</div><div className="adminChartTotal"><b>{q.data?fmt.format(total):'—'}</b><span>{metrics[metric]} mới</span></div></div>
     {q.error?<Problem error={q.error} retry={q.refetch}/>:!q.data?<Loading/>:<>
       <div className="adminChartReadout" aria-live="polite">{active?<><b>{label(active)}</b><span>{fmt.format(active.values[metric])} {metrics[metric].toLocaleLowerCase('vi')}</span></>:<span>Chọn cột để xem chi tiết {days===90?'từng tuần':'từng ngày'}</span>}</div>

@@ -348,6 +348,7 @@ export function Preferences({ p }: { p?: Project }) {
           {active ? 'Đang mở' : 'Đã lưu trữ'} · Tạo ngày {date(item.createdAt, true)}
         </small>
       </section>
+      <section className="glass panel"><div className="row wrap"><div className="grow"><h2>Xuất dữ liệu</h2><p>Tải công việc CSV, Excel{owner&&!p?' hoặc sao lưu workspace':''}.</p></div><Link className="soft" to={base+'/exports'+(p?'?project='+p.id:'')}>Mở trung tâm xuất dữ liệu</Link></div></section>
       {p && <Members p={p} />}
       {transfer && (
         <section className="glass panel">

@@ -64,3 +64,9 @@ coverage/
 uploads/
 postgres-data/
 redis-data/
+
+# Database backups (contain sensitive data)
+*.dump
+*.dump.sha256
+*.dump.partial
+*.sql.gz

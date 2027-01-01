@@ -10,6 +10,7 @@ async function fixture(page,role='ADMIN'){
     if(path==='/auth/refresh')return json({accessToken:'mock'})
     if(path==='/users/me')return json({...owner,systemRole:role})
     if(path.startsWith('/admin/'))requests.push(path)
+    if(path.startsWith('/admin/exports/')){requests.push({path,params:Object.fromEntries(url.searchParams)});return route.fulfill({status:200,contentType:'application/octet-stream',body:'sample-export'})}
     if(path==='/admin/overview')return json(stats)
     if(path==='/admin/analytics'){
       const days=Number(url.searchParams.get('days'))
@@ -76,4 +77,37 @@ test('normal account does not request admin data',async({page})=>{
   const requests=await fixture(page,'USER')
   await expect(page.getByText('Không có quyền quản trị hệ thống')).toBeVisible()
   expect(requests).toEqual([])
+})
+
+test('admin export in all sections and preserves search, filter, chart range',async({page})=>{
+  const requests=await fixture(page)
+  async function download(label,kind,format='xlsx'){
+    await page.getByRole('button',{name:label,exact:true}).click()
+    const dialog=page.getByRole('dialog')
+    await dialog.getByLabel('Định dạng').selectOption(format)
+    const event=page.waitForEvent('download')
+    await dialog.getByRole('button',{name:'Tải '+format.toUpperCase()}).click()
+    expect((await event).suggestedFilename()).toBe('taskflow-admin-'+kind+'.'+format)
+    await expect(dialog).toHaveCount(0)
+  }
+  await download('Xuất tổng quan hệ thống','overview')
+  await page.getByRole('button',{name:'7 ngày',exact:true}).click()
+  await download('Xuất hoạt động theo thời gian','analytics','csv')
+  expect(requests.find(x=>x?.path==='/admin/exports/analytics').params.days).toBe('7')
+  for(const [section,label,kind] of [
+    ['Tài khoản','Xuất danh sách tài khoản','users'],
+    ['Không gian làm việc','Xuất danh sách không gian làm việc','workspaces'],
+    ['Dự án','Xuất danh sách dự án','projects'],
+    ['Nhật ký quản trị','Xuất nhật ký quản trị','audit'],
+    ['Trạng thái hệ thống','Xuất trạng thái hệ thống','health']
+  ]){
+    await page.getByRole('link',{name:section,exact:true}).click()
+    if(kind==='users'){
+      await page.getByRole('textbox',{name:'Tìm kiếm quản trị'}).fill('Nguyễn')
+      await page.getByLabel('Lọc',{exact:true}).selectOption('ADMIN')
+    }
+    await download(label,kind)
+  }
+  const user=requests.find(x=>x?.path==='/admin/exports/users')
+  expect(user.params).toMatchObject({q:'Nguyễn',filter:'ADMIN',format:'xlsx'})
 })

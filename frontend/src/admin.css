@@ -451,3 +451,13 @@
 @media(max-width:1020px){.dashboardShell.adminApp .adminMenu {display:grid}.dashboardShell.adminApp .adminSide {display:none}.adminMobileNav .adminSideBottom {margin-top:15px}.dashboardShell.adminApp .adminContent {gap:14px}}
 @media(max-width:600px){.dashboardShell.adminApp .adminPanel {padding:14px}.dashboardShell.adminApp .adminStat {padding:13px}.dashboardShell.adminApp .adminStat strong {font-size:27px}.adminChartToolbar{align-items:flex-start}.adminChartActions{width:100%}.adminSegments button {font-size:11px;padding-inline:8px}.adminPlot{grid-template-columns:28px minmax(0,1fr)}.adminBars{height:140px}.adminBarFill{left:5%;right:5%}.adminBarLabel{font-size:9px}.adminChartTotal b{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.adminTrack i,.adminRingActive,.adminRingOther,.adminBarFill{transition:none!important}}
+
+/* Shared export dialog follows existing glass theme, without extra backdrop layers. */
+.admin-export{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.admin-export-status{color:var(--good);font-size:11px;max-width:110px;line-height:1.3}
+.admin-export-modal{display:grid;gap:16px;min-width:0}.admin-export-modal label{display:grid;gap:7px}
+.admin-export-info{display:flex;align-items:center;gap:12px;padding:14px;border-radius:13px;border:1px solid var(--glass-rim,var(--line));background:var(--glass-field,var(--field))}
+.admin-export-info svg,.admin-export-note svg{color:var(--accent);flex:none}.admin-export-info b{display:block;text-transform:capitalize}.admin-export-info small{display:block;color:var(--muted);margin-top:5px;line-height:1.4}
+.admin-export-note{display:flex;align-items:flex-start;gap:10px;color:var(--muted);font-size:13px}.admin-export-note p,.admin-export-filter{margin:0;line-height:1.5}.admin-export-filter{font-size:12px;overflow-wrap:anywhere;color:var(--muted)}
+.adminHeadingActions,.adminChartActions,.adminTableControls{flex-wrap:wrap}
+@media(max-width:560px){.admin-export-status{max-width:none}.adminChartActions{justify-content:flex-start}}
