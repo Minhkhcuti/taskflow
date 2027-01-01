@@ -27,6 +27,7 @@ import { Avatar, Brand, Empty, Loading, Modal, Pager, Problem, useAction } from 
 import type { Me } from './model'
 import { SidebarGlass } from './sidebar-glass'
 import { AdminDistribution, AdminTrend } from './admin-charts'
+import { AdminExportButton } from './admin-export'
 
 const sections = [
   { route: '', title: 'Tổng quan', Icon: LayoutDashboard },
@@ -608,6 +609,7 @@ function Listing({ kind, me }: { kind: 'users' | 'workspaces' | 'projects' | 'au
           <RefreshCw size={16} />
           Làm mới
         </button>
+        <AdminExportButton kind={kind} q={q.trim()} filter={filter} total={list.data?.totalElements} disabled={!list.data||!!list.error||q.trim()!==term||list.isFetching}/>
         <span className="grow" />
         <small>{list.data ? number(list.data.totalElements) + ' kết quả' : ''}</small>
       </div>
@@ -637,10 +639,10 @@ function Health() {
     <section className="glass panel adminPanel">
       <div className="adminPanelTitle">
         <h2>Kiểm tra kết nối</h2>
-        <button className="soft" onClick={() => h.refetch()}>
+        <div className="row adminHeadingActions"><AdminExportButton kind="health" disabled={!h.data||!!h.error}/><button className="soft" onClick={() => h.refetch()}>
           <RefreshCw size={16} />
           Kiểm tra lại
-        </button>
+        </button></div>
       </div>
       {h.error ? (
         <Problem error={h.error} retry={h.refetch} />
@@ -764,7 +766,7 @@ export function AdminPortal({ me, toggle }: { me: Me; toggle: ReactNode }) {
             <p>{desc[section.route]}</p>
           </div>
           {section.route === '' && (
-            <div className="row adminHeadingActions"><button className="soft" onClick={()=>void cache.invalidateQueries({predicate:q=>String(q.queryKey[0]).startsWith('/admin/')})}><RefreshCw size={16}/> Cập nhật</button><Link to="/admin/users" className="primary"><UsersRound size={16}/> Quản lý tài khoản</Link></div>
+            <div className="row adminHeadingActions"><AdminExportButton kind="overview"/><button className="soft" onClick={()=>void cache.invalidateQueries({predicate:q=>String(q.queryKey[0]).startsWith('/admin/')})}><RefreshCw size={16}/> Cập nhật</button><Link to="/admin/users" className="primary"><UsersRound size={16}/> Quản lý tài khoản</Link></div>
           )}
         </div>
         {section.route === '' ? (

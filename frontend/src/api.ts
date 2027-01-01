@@ -22,6 +22,9 @@ const fallback: Record<number, string> = {
   429: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.',
 }
 const vi: Record<string, string> = {
+  'Export size limit exceeded':'Dữ liệu vượt giới hạn xuất. Hãy chọn dự án, lọc công việc hoặc bỏ tệp đính kèm.',
+  'Exports are busy':'Hệ thống đang xử lý gói dữ liệu khác. Thử lại sau.',
+  'Invalid export filters':'Bộ lọc xuất dữ liệu chưa hợp lệ.',
   'Task recovery window expired':'Công việc đã hết hạn khôi phục.',
   'Trashed task not found':'Công việc không còn trong thùng rác.',
   'Stop active timers before deleting task':'Dừng tất cả timer của công việc trước khi xóa.',
@@ -136,7 +139,7 @@ async function send<T>(
       credentials: 'include',
       signal,
       headers: {
-        Accept: binary ? 'application/octet-stream, image/jpeg, application/problem+json' : 'application/json, application/problem+json',
+        Accept: binary ? 'application/octet-stream, image/jpeg, text/csv, application/zip, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/problem+json' : 'application/json, application/problem+json',
         'X-TaskFlow-CSRF': '1',
         ...(token && { Authorization: 'Bearer ' + token }),
         ...(data !== undefined && !(data instanceof FormData) && { 'Content-Type': 'application/json' }),

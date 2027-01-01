@@ -33,6 +33,7 @@ import {
   History,
   ChartNoAxesCombined,
   Timer,
+  Download,
 } from 'lucide-react'
 import { EntityForm } from './entity-form'
 import { session, useData } from './api'
@@ -61,6 +62,7 @@ import { TimeIndicator } from './time-tracking'
 // Board, task editor and drag-and-drop are loaded only when opening a project.
 const ProjectView = lazy(() => import('./project').then(module => ({default:module.ProjectView})))
 const Reports = lazy(() => import('./reports').then(module => ({default:module.Reports})))
+const DataExports = lazy(() => import('./data-exports').then(module => ({default:module.DataExports})))
 const Timesheet = lazy(() => import('./timesheet').then(module => ({default:module.Timesheet})))
 const emptyProjects: Project[] = []
 
@@ -160,6 +162,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
         { to: base + '/activity', icon: History, title: 'Hoạt động' },
         { to: base + '/timesheet', icon: Timer, title: 'Timesheet' },
         { to: base + '/reports', icon: ChartNoAxesCombined, title: 'Báo cáo' },
+        { to: base + '/exports', icon: Download, title: 'Xuất dữ liệu' },
         { to: base + '/settings', icon: Settings2, title: 'Cài đặt' },
       ]
     : []
@@ -323,6 +326,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
                 <Route path={base + '/activity'} element={<WorkspaceActivity key={base} />} />
                 <Route path={base + '/timesheet'} element={<Suspense fallback={<Loading/>}><Timesheet key={base}/></Suspense>} />
                 <Route path={base + '/reports'} element={<Suspense fallback={<Loading/>}><Reports key={base}/></Suspense>} />
+                <Route path={base + '/exports'} element={<Suspense fallback={<Loading/>}><DataExports key={base}/></Suspense>} />
                 <Route path={base + '/settings'} element={<Preferences key={base} />} />
                 <Route path={base + '/projects'} element={<Projects key={base} />} />
                 <Route

@@ -91,6 +91,18 @@ public class AdminService {
         checkAdmin(actor);
         if (page < 0 || page > 1000000 || size < 1 || size > 100 || q.length() > 254)
             throw bad("Invalid pagination or search");
+        return readList(kind,q,filter,page,size,false);
+    }
+
+    /** Same projections, filters and ordering as the on-screen list. */
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public Page exportList(long actor,String kind,String q,String filter) {
+        checkAdmin(actor);
+        if(q.length()>254)throw bad("Invalid pagination or search");
+        return readList(kind,q,filter,0,20000,true);
+    }
+
+    private Page readList(String kind,String q,String filter,int page,int size,boolean exporting) {
         String from, fields, where, order;
         switch (kind) {
             case "users" -> {
@@ -147,6 +159,7 @@ public class AdminService {
         }
         var params = Map.of("q", q.strip(), "size", size, "offset", (long) page * size);
         long total = jdbc.queryForObject("select count(*) from " + from + where, params, Long.class);
+        if(exporting && total>size)throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE,"Export size limit exceeded");
         var items = jdbc.queryForList("select " + fields + " from " + from + where + " order by " + order
                 + " limit :size offset :offset", params);
         return new Page(items, page, size, total, (total + size - 1) / size);

@@ -1,6 +1,7 @@
 """Run only against the local development DB. The smoke test creates a new disposable user."""
 from mailpit_helper import request_code
-import getpass, json, os, urllib.request, urllib.error, uuid
+import getpass, json, os, urllib.request, urllib.error, uuid, csv, io, zipfile
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -55,6 +56,40 @@ found = request("/admin/users?q="+email, token=admin)[0]
 assert found["totalElements"] == 1
 assert found["items"][0]["email"] == email
 assert "password_hash" not in found["items"][0] and "passwordHash" not in found["items"][0]
+def export_raw(path, token=None, expected=200):
+    headers={"X-TaskFlow-CSRF":"1"}
+    if token: headers["Authorization"]="Bearer "+token
+    req=urllib.request.Request(BASE+path,headers=headers)
+    try: response=urllib.request.urlopen(req,timeout=30)
+    except urllib.error.HTTPError as e: response=e
+    with response:
+        body=response.read()
+        assert response.status==expected,(path,response.status,expected)
+        if expected==200:
+            assert "no-store" in response.headers["Cache-Control"]
+            assert "attachment" in response.headers["Content-Disposition"]
+        return body
+
+for kind in ("overview","analytics","users","workspaces","projects","audit","health"):
+    prefix="/admin/exports/"+kind
+    export_raw(prefix,expected=401)
+    export_raw(prefix,token=user,expected=403)
+    data=export_raw(prefix+"?format=xlsx",admin)
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        assert z.testzip() is None
+        xml=ET.fromstring(z.read("xl/worksheets/sheet1.xml"))
+        ns={"x":"http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+        assert not xml.findall(".//x:f",ns)
+        assert xml.findall(".//x:row",ns)
+    text=export_raw(prefix+"?format=csv",admin)
+    assert text.startswith(b"\xef\xbb\xbf")
+export_raw("/admin/exports/users?format=pdf",admin,400)
+export_raw("/admin/exports/users?filter=INVALID",admin,400)
+export_raw("/admin/exports/analytics?days=31",admin,400)
+rows=list(csv.reader(io.StringIO(export_raw("/admin/exports/users?format=csv&q="+email+"&filter=USER",admin).decode("utf-8-sig"))))
+assert len(rows)==2 and rows[1][2]==email and len(rows[0])==8
+assert "password" not in ",".join(rows[0]).lower()
+print("PASS admin CSV/XLSX formats, all seven sections, role checks and filtered export")
 path = "/admin/users/"+str(uid)+"/actions"
 def change(action,status=204):
     request(path,status,data={"action":action,"reason":"Automated admin smoke test"},token=admin)
