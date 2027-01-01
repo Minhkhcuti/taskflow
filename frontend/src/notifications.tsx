@@ -7,7 +7,7 @@ import { Avatar, Empty, Loading, Problem, useAction } from './ui'
 import { isNotification, type SyncStatus } from './collaboration'
 import './notifications.css'
 
-type Kind = 'TASK_ASSIGNED' | 'TASK_UNASSIGNED' | 'TASK_STATUS_CHANGED' | 'TASK_COMMENTED' | 'PROJECT_MEMBER_ADDED' | 'WORKSPACE_INVITED' | 'INVITATION_ACCEPTED' | 'TASK_DUE_SOON' | 'TASK_OVERDUE'
+type Kind = 'TASK_ASSIGNED' | 'TASK_UNASSIGNED' | 'TASK_STATUS_CHANGED' | 'TASK_COMMENTED' | 'PROJECT_MEMBER_ADDED' | 'WORKSPACE_INVITED' | 'INVITATION_ACCEPTED' | 'TASK_DUE_SOON' | 'TASK_OVERDUE' | 'AUTOMATION'
 type Notice = {
   id:number; kind:Kind; actorId:number|null; actorName:string|null; workspaceId:number; workspaceName:string
   projectId:number|null; projectName:string|null; taskId:number|null; taskTitle:string|null
@@ -23,8 +23,10 @@ const kinds = {
   WORKSPACE_INVITED: {icon:Mail,title:'Lời mời làm việc',verb:'đã mời bạn vào không gian',tone:'blue'},
   INVITATION_ACCEPTED: {icon:CheckCheck,title:'Lời mời được chấp nhận',verb:'đã tham gia không gian',tone:'green'},
   TASK_DUE_SOON: {icon:Clock3,title:'Công việc sắp đến hạn',verb:'',tone:'amber'},
+  AUTOMATION: {icon:ListChecks,title:'Thông báo tự động hóa',verb:'đã kích hoạt quy tắc tự động hóa',tone:'blue'},
   TASK_OVERDUE: {icon:Clock3,title:'Công việc quá hạn',verb:'',tone:'red'},
 }
+const automationEvent:Record<string,string>={TASK_CREATED:'Công việc mới',STATUS_CHANGED:'Trạng thái thay đổi',DUE_SOON:'Sắp đến hạn',OVERDUE:'Quá hạn',DEPENDENCY_READY:'Việc tiên quyết đã hoàn thành',MILESTONE_COMPLETED:'Cột mốc hoàn thành'}
 function target(n:Notice) {
   if(n.kind==='WORKSPACE_INVITED') return '/inbox'
   if(n.projectId) return '/w/'+n.workspaceId+'/p/'+n.projectId+(n.taskId?'?task='+n.taskId:'')
@@ -92,7 +94,7 @@ export function NotificationCenter({compact=false,close,status}:{compact?:boolea
               <span className="notice-copy">
                 <strong>{info?.title||'Thông báo'}</strong>
                 <span>{deadline ? n.taskTitle : <><b>{n.actorName||'TaskFlow'}</b> {info?.verb||'đã cập nhật dự án'}.</>}</span>
-                <span className="notice-target">{n.taskTitle&&!deadline?n.taskTitle:n.projectName||n.workspaceName}{n.kind==='TASK_STATUS_CHANGED'&&n.detail?' · '+(states[n.detail as Status]||n.detail):''}{deadline&&n.detail?' · '+n.detail:''}</span>
+                <span className="notice-target">{n.taskTitle&&!deadline?n.taskTitle:n.projectName||n.workspaceName}{n.kind==='TASK_STATUS_CHANGED'&&n.detail?' · '+(states[n.detail as Status]||n.detail):''}{deadline&&n.detail?' · '+n.detail:''}{n.kind==='AUTOMATION'&&n.detail?' · '+(automationEvent[n.detail]||'Quy tắc đã chạy'):''}</span>
                 <small>{when(n.createdAt)}</small>
               </span>
               {!n.readAt&&<span className="notice-dot" aria-label="Chưa đọc"/>}

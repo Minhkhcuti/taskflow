@@ -22,6 +22,10 @@ const fallback: Record<number, string> = {
   429: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.',
 }
 const vi: Record<string, string> = {
+  'Automation rule not found':'Quy tắc không còn khả dụng.',
+  'Invalid automation action':'Hành động chưa hợp lệ.',
+  'Automation target must be an active project member':'Chọn thành viên đang hoạt động trong dự án.',
+  'Automation rule limit reached':'Dự án đã có tối đa 30 quy tắc.',
   'Task is blocked by unfinished dependencies':'Công việc đang bị chặn. Hãy hoàn thành việc tiên quyết trước.',
   'A task cannot depend on itself':'Công việc không thể phụ thuộc vào chính nó.',
   'Dependency would create a cycle':'Liên kết này tạo vòng lặp phụ thuộc.',
