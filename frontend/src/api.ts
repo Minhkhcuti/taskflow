@@ -22,6 +22,17 @@ const fallback: Record<number, string> = {
   429: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.',
 }
 const vi: Record<string, string> = {
+  'A timer is already running':'Bạn đã có một timer đang chạy.',
+  'Time entry overlaps another session':'Khoảng thời gian bị trùng với phiên khác của bạn.',
+  'Manual time must be in the past and last at most 24 hours':'Chọn khoảng thời gian trong quá khứ, tối đa 24 giờ.',
+  'Time entry not found':'Phiên thời gian không còn khả dụng.',
+  'Stop the timer before editing':'Dừng timer trước khi chỉnh sửa.',
+  'Time report dates must span 1 to 90 days and end no later than today':'Chọn 1–90 ngày, không vượt quá hôm nay.',
+  'Estimate must be between 0 and 60000 minutes':'Ước tính phải từ 0 đến 60.000 phút.',
+  'Time note is too long':'Ghi chú tối đa 240 ký tự.',
+  'Start and end times are required':'Nhập thời gian bắt đầu và kết thúc.',
+  'Invalid timesheet filters':'Bộ lọc timesheet chưa hợp lệ.',
+
   'Project label limit reached':'Dự án đã có tối đa 50 nhãn.',
   'Task label limit reached':'Công việc đã có tối đa 12 nhãn.',
   'Subtask limit reached':'Công việc đã có tối đa 100 việc con.',

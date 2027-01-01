@@ -23,10 +23,12 @@ const categoryInfo={
   WORKSPACE:{label:'Không gian',Icon:Building2},
   INVITATION:{label:'Lời mời',Icon:Mail},
 }
-const fields:Record<string,string>={NAME:'tên',TITLE:'tiêu đề',DESCRIPTION:'mô tả',STATUS:'trạng thái',PRIORITY:'mức ưu tiên',ASSIGNEE:'người phụ trách',START_DATE:'ngày bắt đầu',DUE_DATE:'hạn hoàn thành',ROLE:'vai trò',POSITION:'vị trí',LABEL:'nhãn',LABEL_COLOR:'màu nhãn',SUBTASK:'việc con',SUBTASK_DONE:'tiến độ việc con'}
+const fields:Record<string,string>={NAME:'tên',TITLE:'tiêu đề',DESCRIPTION:'mô tả',STATUS:'trạng thái',PRIORITY:'mức ưu tiên',ASSIGNEE:'người phụ trách',START_DATE:'ngày bắt đầu',DUE_DATE:'hạn hoàn thành',ROLE:'vai trò',POSITION:'vị trí',LABEL:'nhãn',LABEL_COLOR:'màu nhãn',SUBTASK:'việc con',SUBTASK_DONE:'tiến độ việc con',TIME_ESTIMATE:'ước tính thời gian',TIME_ENTRY:'phiên thời gian',TIME_STARTED:'timer',TIME_STOPPED:'timer'}
 const statusText:Record<string,string>={...states,...invites,ACTIVE:'Đang hoạt động',ARCHIVED:'Đã lưu trữ'}
 function value(e:ActivityEvent, text:string|null){
   if(text===null)return e.field==='ASSIGNEE'?'Chưa giao':'Chưa đặt'
+  if(e.field==='TIME_ESTIMATE')return text+' phút'
+  if(e.field==='TIME_ENTRY'||e.field==='TIME_STOPPED'){const n=Number(text);return Number.isFinite(n)?Math.floor(n/3600)+'h '+Math.floor(n%3600/60)+'p '+n%60+'s':text}
   if(e.field==='SUBTASK_DONE')return text==='true'?'Hoàn thành':'Chưa hoàn thành'
   if(e.field==='STATUS')return statusText[text]||text
   if(e.field==='PRIORITY')return priorities[text as keyof typeof priorities]||text
@@ -36,6 +38,9 @@ function value(e:ActivityEvent, text:string|null){
 }
 function sentence(e:ActivityEvent){
   const name=categoryInfo[e.category]?.label.toLowerCase()||'dữ liệu'
+  if(e.field==='TIME_STARTED')return 'đã bắt đầu timer cho công việc'
+  if(e.field==='TIME_STOPPED')return 'đã dừng timer cho công việc'
+  if(e.field==='TIME_ENTRY')return e.oldValue===null?'đã ghi thời gian cho công việc':e.newValue===null?'đã xóa phiên thời gian của công việc':'đã chỉnh sửa phiên thời gian của công việc'
   if(e.action==='REORDERED')return 'đã sắp xếp lại công việc'
   if(e.action==='UPDATED'&&e.field)return 'đã thay đổi '+(fields[e.field]||'thông tin')+(e.category==='MEMBER'?' thành viên':e.category==='TASK'?' công việc':' '+name)
   if(e.action==='RESOLVED')return 'đã xử lý lời mời'

@@ -28,6 +28,8 @@ async function fixture(page,{readonly=false}={}){
     }
     if(path==='/projects/21/organization')return json({labels,tasks:{31:{labelIds,total:subs.length,completed:subs.filter(s=>s.done).length}},canManage:!readonly})
     if(path==='/tasks/31')return json({...task,canEdit:!readonly,canAssign:!readonly,canDelete:!readonly})
+    if(path==='/time/active')return json({active:null,serverNow:stamp})
+    if(path==='/tasks/31/time')return json({estimate:{minutes:0,version:0},totalSeconds:0,entryCount:0,entries:[],canEdit:!readonly})
     if(path==='/tasks/31/organization')return json({labels,labelIds,subtasks:subs,canEdit:!readonly})
     if(path==='/tasks/31/comments')return json([])
     if(path==='/tasks/31/attachments')return json({items:[],usedBytes:0,maxBytes:50000000,maxFiles:20,canWrite:!readonly})

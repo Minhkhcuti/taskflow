@@ -7,6 +7,7 @@ import { useSpace } from './context'
 import { Avatar, Loading, Problem } from './ui'
 import { addDays, shortDay, dayDistance, validDay } from './schedule-dates'
 import './reports.css'
+import { TimeReportPanel } from './timesheet'
 
 const statuses = [
   {key:'backlog', name:'Ý tưởng',color:'#8a99b4'},
@@ -165,6 +166,7 @@ export function Reports(){
       <section className="glass panel report-panel"><div className="report-panel-head"><div><h2>Mức ưu tiên</h2><p>Phân bố toàn bộ công việc</p></div></div><div className="report-priorities">{priorities.map(p=><div key={p.key}><span>{p.name}</span><Meter value={totals[p.key]} max={total(totals)} color={p.color}/><b>{totals[p.key]}</b></div>)}</div><div className="report-checklist"><strong>Công việc con</strong><span>{totals.subtaskDone}/{totals.subtaskTotal} · {percent(totals.subtaskDone,totals.subtaskTotal)}%</span><Meter value={totals.subtaskDone} max={totals.subtaskTotal} color="#ae91eb"/></div></section></div>
       <section className="glass panel report-panel"><div className="report-panel-head"><div><h2>Tiến độ theo hạn</h2><p>Ước tính từ lần chuyển Hoàn tất gần nhất và hạn hiện tại</p></div></div><div className="report-deadline"><div><small>Đúng hạn</small><strong><Count value={totals.onTime}/></strong><Meter value={totals.onTime} max={totals.done} color="#44bba4"/></div><div><small>Trễ hạn</small><strong><Count value={totals.lateDone}/></strong><Meter value={totals.lateDone} max={totals.done} color="#f07783"/></div><div><small>Thiếu hạn hoặc log</small><strong><Count value={totals.unknownCompletion}/></strong><Meter value={totals.unknownCompletion} max={totals.done} color="#8a99b4"/></div></div></section>
       <section className="glass panel report-panel"><div className="report-panel-head"><div><h2>Chi tiết thành viên</h2><p>Việc hiện được giao, không phải phép đo năng suất cá nhân.</p></div></div><div className="report-table-scroll"><table><thead><tr><th>Thành viên</th><th>Tổng việc</th><th>Chưa xong</th><th>Hoàn thành</th><th>Quá hạn</th><th>Tiến độ</th></tr></thead><tbody>{[...members].sort((a,b)=>total(b.totals)-total(a.totals)||a.name.localeCompare(b.name,'vi')).map(m=><tr key={m.id}><td><div className="row">{m.id?<Avatar id={m.id} name={m.name} size={26}/>:<UsersRound size={17}/>}<span>{m.name}</span></div></td><td>{total(m.totals)}</td><td>{open(m.totals)}</td><td>{m.totals.done}</td><td>{m.totals.overdue}</td><td>{percent(m.totals.done,total(m.totals))}%</td></tr>)}</tbody></table></div>{!members.length&&<p className="report-empty">Chưa chọn thành viên.</p>}</section>
+      <TimeReportPanel workspaceId={w.id} from={data.from} to={data.to} projectId={projectId} memberIds={selected===null?null:[...chosenIds]}/>
       <footer className="report-muted">Giờ Việt Nam (UTC+7). Hiện trạng gồm task chưa xóa, kể cả dự án lưu trữ; lịch sử chỉ tính task còn tồn tại, theo người phụ trách hiện tại. Lượt hoàn tất ghi nhận từ audit trail, một task mở lại có thể có nhiều lượt.</footer>
     </>}
   </div>
