@@ -22,6 +22,11 @@ const fallback: Record<number, string> = {
   429: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.',
 }
 const vi: Record<string, string> = {
+  'Task recovery window expired':'Công việc đã hết hạn khôi phục.',
+  'Trashed task not found':'Công việc không còn trong thùng rác.',
+  'Stop active timers before deleting task':'Dừng tất cả timer của công việc trước khi xóa.',
+  'Permanent deletion requires confirmation':'Cần xác nhận xóa vĩnh viễn.',
+  'Invalid trash page':'Bộ lọc thùng rác không hợp lệ.',
   'Recurring rule not found':'Lịch định kỳ không còn khả dụng.',
   'Recurring rule limit reached':'Dự án đã có tối đa 30 lịch định kỳ.',
   'Recurring assignee must be an active project member':'Chọn thành viên đang hoạt động trong dự án.',

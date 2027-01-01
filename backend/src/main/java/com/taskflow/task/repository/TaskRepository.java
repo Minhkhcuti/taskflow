@@ -13,6 +13,9 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
 
     Optional<Task> findByIdAndDeletedAtIsNull(Long id);
 
+    @Query(value="SELECT EXISTS(SELECT 1 FROM task_time_entries WHERE task_id=:taskId AND ended_at IS NULL)",nativeQuery=true)
+    boolean hasRunningTimer(@Param("taskId") Long taskId);
+
     List<Task> findAllByProjectIdAndDeletedAtIsNullOrderByPositionAscIdAsc(Long projectId);
 
     List<Task> findAllByProjectIdAndStatusAndDeletedAtIsNullOrderByPositionAscIdAsc(

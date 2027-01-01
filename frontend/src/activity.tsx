@@ -23,7 +23,7 @@ const categoryInfo={
   WORKSPACE:{label:'Không gian',Icon:Building2},
   INVITATION:{label:'Lời mời',Icon:Mail},
 }
-const fields:Record<string,string>={RECURRING:'lịch định kỳ',CUSTOM_FIELD:'trường tùy chỉnh',CUSTOM_VALUE:'giá trị trường tùy chỉnh',NAME:'tên',TITLE:'tiêu đề',DESCRIPTION:'mô tả',STATUS:'trạng thái',PRIORITY:'mức ưu tiên',ASSIGNEE:'người phụ trách',START_DATE:'ngày bắt đầu',DUE_DATE:'hạn hoàn thành',ROLE:'vai trò',POSITION:'vị trí',LABEL:'nhãn',LABEL_COLOR:'màu nhãn',SUBTASK:'việc con',SUBTASK_DONE:'tiến độ việc con',TIME_ESTIMATE:'ước tính thời gian',TIME_ENTRY:'phiên thời gian',TIME_STARTED:'timer',TIME_STOPPED:'timer',AUTOMATION:'tự động hóa',DEPENDENCY:'phụ thuộc',MILESTONE:'cột mốc',MILESTONE_DATE:'hạn cột mốc',MILESTONE_DESCRIPTION:'mô tả cột mốc',MILESTONE_LINK:'cột mốc'}
+const fields:Record<string,string>={TASK_RESTORED:'khôi phục',TASK_PURGED:'xóa vĩnh viễn',RECURRING:'lịch định kỳ',CUSTOM_FIELD:'trường tùy chỉnh',CUSTOM_VALUE:'giá trị trường tùy chỉnh',NAME:'tên',TITLE:'tiêu đề',DESCRIPTION:'mô tả',STATUS:'trạng thái',PRIORITY:'mức ưu tiên',ASSIGNEE:'người phụ trách',START_DATE:'ngày bắt đầu',DUE_DATE:'hạn hoàn thành',ROLE:'vai trò',POSITION:'vị trí',LABEL:'nhãn',LABEL_COLOR:'màu nhãn',SUBTASK:'việc con',SUBTASK_DONE:'tiến độ việc con',TIME_ESTIMATE:'ước tính thời gian',TIME_ENTRY:'phiên thời gian',TIME_STARTED:'timer',TIME_STOPPED:'timer',AUTOMATION:'tự động hóa',DEPENDENCY:'phụ thuộc',MILESTONE:'cột mốc',MILESTONE_DATE:'hạn cột mốc',MILESTONE_DESCRIPTION:'mô tả cột mốc',MILESTONE_LINK:'cột mốc'}
 const statusText:Record<string,string>={...states,...invites,ACTIVE:'Đang hoạt động',ARCHIVED:'Đã lưu trữ'}
 function value(e:ActivityEvent, text:string|null){
   if(text===null)return e.field==='ASSIGNEE'?'Chưa giao':'Chưa đặt'
@@ -38,6 +38,8 @@ function value(e:ActivityEvent, text:string|null){
 }
 function sentence(e:ActivityEvent){
   const name=categoryInfo[e.category]?.label.toLowerCase()||'dữ liệu'
+  if(e.field==='TASK_RESTORED')return 'đã khôi phục công việc'
+  if(e.field==='TASK_PURGED')return 'đã xóa vĩnh viễn công việc'
   if(e.field==='DEPENDENCY')return e.oldValue===null?'đã thêm việc tiên quyết cho công việc':'đã gỡ việc tiên quyết khỏi công việc'
   if(e.field==='RECURRING')return e.taskId?'đã tạo công việc theo lịch định kỳ':'đã cập nhật lịch định kỳ'
   if(e.field==='AUTOMATION')return e.taskId?'đã thực thi quy tắc tự động hóa cho':'đã cập nhật quy tắc tự động hóa'
