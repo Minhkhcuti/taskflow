@@ -32,6 +32,7 @@ import { TaskActivity } from './activity'
 import { TaskOrganizationPanel } from './organization'
 import { TaskTimePanel } from './time-tracking'
 import { TaskPlanningPanel } from './planning'
+import { TaskCustomFields } from './customization'
 
 export function Options({ values }: { values: Record<string, string> }) {
   return (
@@ -436,6 +437,7 @@ export function Details({
             Tạo bởi {byId(members, t.creatorId) || 'thành viên #' + t.creatorId} ·{' '}
             {date(t.createdAt, true)}
           </small>
+          <TaskCustomFields pid={pid} tid={id} locked={locked || !t.canEdit}/>
           <TaskOrganizationPanel pid={pid} tid={id} locked={locked || !t.canEdit}/>
           <TaskPlanningPanel pid={pid} tid={id} locked={locked || !t.canEdit} open={openTask}/>
           <TaskTimePanel key={id} taskId={id} locked={locked || !t.canEdit}/>

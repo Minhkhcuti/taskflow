@@ -1,0 +1,28 @@
+.customTabs{margin-bottom:18px;max-width:100%;flex-wrap:wrap}.customTabs button{display:flex;align-items:center;gap:7px}
+.customHeader{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0}
+.customHeader h3,.customCreate h3,.customTemplateSave h3{margin:0 0 5px;font-size:15px;font-weight:660;display:flex;align-items:center;gap:7px}
+.customHeader small,.customDefinition small,.customTemplateChoice small,.customTemplateSave small{color:var(--muted);display:block;line-height:1.5}
+.customCount{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.customList,.customTemplates{display:grid;gap:6px;max-height:280px;overflow:auto}
+.customDefinition,.customValue{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--glass-rim,var(--line));min-width:0}
+.customDefinitionBody{flex:1;min-width:0;overflow-wrap:anywhere}.customDefinitionBody b{display:block;font-size:13px}
+.customIcon{width:35px;height:35px;flex:none;display:grid;place-items:center;border:1px solid var(--glass-rim,var(--line));border-radius:10px;color:var(--accent);background:var(--glass-field,var(--field))}
+.customIcon.large{width:50px;height:50px;border-radius:15px;margin-bottom:10px}
+.customCreate,.customTemplateSave,.customTaskPanel,.customTemplatePicker{border:1px solid var(--glass-rim,var(--line));border-radius:15px;padding:15px;background:var(--glass-field,var(--field));margin-top:16px}
+.customCreate,.customTemplateSave form{display:grid;gap:12px}
+.customTemplateSave p{color:var(--muted);margin:8px 0 14px;line-height:1.6}
+.customKinds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.customKinds button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 4px!important;min-height:64px;text-align:center;font-size:12px!important}
+.customKinds button[aria-pressed=true],.customTemplateChoice[aria-pressed=true]{border-color:var(--accent);background:var(--dash-tint,var(--hover));color:var(--accent)}
+.customInline{display:flex;gap:8px;flex-wrap:wrap}.customInline input{min-width:100px;flex:1}
+.customEmpty{padding:20px;text-align:center;color:var(--muted);font-size:13px}
+.customIncludes{display:grid;gap:10px;font-size:13px;margin:12px 0}.customIncludes>div{display:flex;align-items:center;gap:9px}.customIncludes svg{color:var(--accent);flex:none}
+.customSuccess{color:var(--good)!important}
+.customTaskPanel{padding:12px;margin:16px 0}.customTaskPanel .customHeader{margin:0 0 5px}.customTaskPanel .customValue:last-child{border:0;padding-bottom:1px}
+.customValue{align-items:flex-start}.customValueLabel{display:flex;align-items:center;gap:7px;flex:0 1 42%;padding:9px 0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}.customValueLabel svg{flex:none;color:var(--accent)}
+.customValueEdit{flex:1;min-width:0;display:grid;gap:7px}.customValueEdit input,.customValueEdit select{width:100%;min-width:0}.customValueEdit .row{justify-content:flex-end}.customReadValue{padding:9px 0;overflow-wrap:anywhere;min-width:0}
+.customTemplatePicker{margin:8px 0;padding:12px}.customTemplatePicker .customHeader{margin:0 0 10px}
+.customTemplateRow{display:flex;align-items:center;gap:5px}.customTemplateChoice{display:flex;align-items:center;text-align:left;gap:10px;flex:1;width:100%;min-width:0;padding:9px;border:1px solid var(--glass-rim,var(--line));border-radius:11px;background:var(--glass-surface,var(--pane));color:var(--ink);cursor:pointer;transition:background .18s,border-color .18s}
+.customTemplateChoice span:nth-child(2){min-width:0;overflow-wrap:anywhere}.customTemplateChoice b{font-size:13px}.customTemplateChoice:hover{border-color:var(--accent)}.customTemplates{margin-top:6px}
+@media(max-width:550px){.customKinds{grid-template-columns:repeat(3,minmax(0,1fr))}.customDefinition{flex-wrap:wrap}.customDefinitionBody{min-width:120px}.customValue{flex-direction:column;gap:4px}.customValueEdit{width:100%}.customValueLabel{padding:2px 0}.customReadValue{padding:2px 0}}
+@media(prefers-reduced-motion:reduce){.customTemplateChoice{transition:none}}

@@ -22,6 +22,16 @@ const fallback: Record<number, string> = {
   429: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.',
 }
 const vi: Record<string, string> = {
+  'Custom field not found':'Trường không còn khả dụng.',
+  'Custom field limit reached':'Dự án đã có tối đa 20 trường.',
+  'Custom field name already exists':'Tên trường đã tồn tại.',
+  'Invalid custom field options':'Nhập 2–20 lựa chọn khác nhau, tối đa 60 ký tự mỗi lựa chọn.',
+  'Invalid custom field value':'Giá trị không phù hợp với kiểu dữ liệu của trường.',
+  'Template limit reached':'Workspace đã có tối đa 30 mẫu.',
+  'Template source too large':'Mẫu hỗ trợ tối đa 100 việc và 1.000 việc con.',
+  'Template name already exists':'Tên mẫu đã tồn tại.',
+  'Project template not found':'Mẫu không còn khả dụng.',
+
   'Automation rule not found':'Quy tắc không còn khả dụng.',
   'Invalid automation action':'Hành động chưa hợp lệ.',
   'Automation target must be an active project member':'Chọn thành viên đang hoạt động trong dự án.',

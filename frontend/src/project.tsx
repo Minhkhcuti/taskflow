@@ -68,6 +68,7 @@ import { Schedule } from './schedule'
 import { ProjectFiles } from './files'
 import { ProjectActivity } from './activity'
 import { ProjectAutomation } from './automation'
+import { CustomizationDialog } from './customization'
 import { OrganizationContext, TaskDecorations, LabelManager, organizationPath, type Organization } from './organization'
 import { PlanningContext, usePlanIndex, planningPath, DependencyBadge, ProjectPlanning, type Plan } from './planning'
 import { currentDay, validDay, type ScheduleView, type CalendarMode } from './schedule-dates'
@@ -368,6 +369,7 @@ export function ProjectView({ project: p }: { project: Project }) {
   }
   const [showMembers, setShowMembers] = useState(false)
   const [showLabels, setShowLabels] = useState(false)
+  const [customizing, setCustomizing] = useState(false)
   const [label, setLabel] = useState('')
   const [filters, toggle] = useState(false),
     [priority, prio] = useState(''),
@@ -437,6 +439,7 @@ export function ProjectView({ project: p }: { project: Project }) {
           </button>
           {writable(w) && !locked && <button type="button" className="soft glass" title="Thêm thành viên dự án" onClick={()=>setShowMembers(true)}><UserRoundPlus size={17}/> Thêm thành viên</button>}
           <button type="button" className="soft glass" aria-label="Nhãn dự án" onClick={()=>setShowLabels(true)}><Tag size={17}/> Nhãn</button>
+          <button className="soft glass" onClick={()=>setCustomizing(true)}><SlidersHorizontal size={17}/> Tùy chỉnh</button>
           <Link
             to={settings}
             className="icon glass"
@@ -588,6 +591,7 @@ export function ProjectView({ project: p }: { project: Project }) {
       ) : (
         <Loading />
       )}
+      {customizing && <CustomizationDialog pid={p.id} wid={w.id} name={p.name} locked={locked} close={()=>setCustomizing(false)}/>}
       {showLabels && <LabelManager pid={p.id} close={()=>setShowLabels(false)}/>}
       {showMembers && <Modal title="Thành viên dự án" close={()=>setShowMembers(false)}>
         <Problem error={members.error} retry={members.refetch}/>
