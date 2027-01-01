@@ -1,0 +1,30 @@
+databases:
+  - name: taskflow-db
+    plan: free
+    region: singapore
+    databaseName: taskflow
+    ipAllowList: []
+services:
+  - type: web
+    name: taskflow-web
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: PGHOST
+        fromDatabase: { name: taskflow-db, property: host }
+      - key: PGDATABASE
+        fromDatabase: { name: taskflow-db, property: database }
+      - key: DB_USERNAME
+        fromDatabase: { name: taskflow-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: taskflow-db, property: password }
+      - key: JWT_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: AUTH_MAIL_MODE
+        value: disabled

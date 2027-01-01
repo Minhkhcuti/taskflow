@@ -15,8 +15,6 @@ import {
 import {
   ArrowDown,
   ArrowUp,
-  List,
-  Columns3,
   Plus,
   Search,
   SlidersHorizontal,
@@ -26,16 +24,7 @@ import {
   AlignLeft,
   CheckCircle2,
   UserRoundPlus,
-  CalendarDays,
-  CalendarRange,
-  ChartGantt,
-  Paperclip,
-  History,
   Tag,
-  Repeat2,
-  Trash2,
-  Flag,
-  Zap,
 } from 'lucide-react'
 import { api, cache, useData } from './api'
 import {
@@ -68,6 +57,10 @@ import { Details, Editor, Options } from './tasks'
 import { AddProjectMembers, Person } from './project-members'
 import { Schedule } from './schedule'
 import { ProjectFiles } from './files'
+import { ProjectNavigation, type ProjectViewKey } from './project-navigation'
+import {lazy,Suspense} from 'react'
+const ProjectDocuments=lazy(()=>import('./documents').then(m=>({default:m.ProjectDocuments})))
+import { ViewMotion } from './view-motion'
 import { ProjectActivity } from './activity'
 import { ProjectAutomation } from './automation'
 import { ProjectRecurring } from './recurring'
@@ -75,7 +68,7 @@ import { ProjectTrash } from './trash'
 import { CustomizationDialog } from './customization'
 import { OrganizationContext, TaskDecorations, LabelManager, organizationPath, type Organization } from './organization'
 import { PlanningContext, usePlanIndex, planningPath, DependencyBadge, ProjectPlanning, type Plan } from './planning'
-import { currentDay, validDay, type ScheduleView, type CalendarMode } from './schedule-dates'
+import { currentDay, validDay, type CalendarMode } from './schedule-dates'
 
 type Move = (t: Task, status: Status, index: number) => void
 type Open = (id: number) => void
@@ -347,7 +340,8 @@ export function ProjectView({ project: p }: { project: Project }) {
   const [params, set] = useSearchParams()
   const id = Number(params.get('task'))
   const rawView = params.get('view')
-  const view = rawView === 'list' || rawView === 'calendar' || rawView === 'timeline' || rawView === 'gantt' || rawView === 'files' || rawView === 'activity' || rawView === 'planning' || rawView === 'automation' || rawView === 'recurring' || (rawView === 'trash' && w.myRole !== 'MEMBER') ? rawView : 'board'
+  const view = rawView === 'documents' || rawView === 'list' || rawView === 'calendar' || rawView === 'timeline' || rawView === 'gantt' || rawView === 'files' || rawView === 'activity' || rawView === 'planning' || rawView === 'automation' || rawView === 'recurring' || (rawView === 'trash' && w.myRole !== 'MEMBER') ? rawView : 'board'
+  const documents = view === 'documents'
   const list = view === 'list'
   const files = view === 'files'
   const activity = view === 'activity'
@@ -392,7 +386,7 @@ export function ProjectView({ project: p }: { project: Project }) {
   const path = '/projects/' + p.id
   const members = useData<Member[]>(path + '/members'),
     people = members.data || []
-  const board = useData<Board>(path + '/board', !list && !files && !activity && !planning && !automation && !recurring && !trash)
+  const board = useData<Board>(path + '/board', !documents && !list && !files && !activity && !planning && !automation && !recurring && !trash)
   const organization = useData<Organization>(organizationPath(p.id))
   const plan = useData<Plan>(planningPath(p.id))
   const planIndex=usePlanIndex(plan.data)
@@ -422,7 +416,7 @@ export function ProjectView({ project: p }: { project: Project }) {
     (!term || [t.title, t.description].some((s) => s?.toLowerCase().includes(term.toLowerCase())))
   const uri = path + '/tasks?' + query.toString()
   const clearFilters = () => { choose(''); prio(''); pick(''); search(''); apply(''); setLabel('') }
-  const switchView = (nextView: 'board'|'list'|'files'|'activity'|'planning'|'automation'|'recurring'|'trash'|ScheduleView) => {
+  const switchView = (nextView: ProjectViewKey) => {
     const next = new URLSearchParams(params)
     if (nextView !== 'board') next.set('view',nextView)
     else next.delete('view')
@@ -468,25 +462,9 @@ export function ProjectView({ project: p }: { project: Project }) {
         </div>
       )}
       <div className="filters boardTools">
-        <div className="segments glass project-view-tabs" aria-label="Chế độ xem dự án">
-          {([
-            ['board','Bảng',Columns3],
-            ['list','Danh sách',List],
-            ['calendar','Lịch',CalendarDays],
-            ['timeline','Timeline',CalendarRange],
-            ['gantt','Gantt',ChartGantt],
-            ['planning','Cột mốc',Flag],
-            ['files','Tệp',Paperclip],
-            ['activity','Hoạt động',History],
-            ['automation','Tự động hóa',Zap],
-            ['recurring','Định kỳ',Repeat2],
-            ['trash','Thùng rác',Trash2],
-          ] as const).filter(([key])=>key!=='trash'||w.myRole!=='MEMBER').map(([key,label,Icon])=><button key={key} type="button" aria-pressed={view===key} onClick={()=>switchView(key)}>
-            <Icon size={17}/>{label}
-          </button>)}
-        </div>
-        <span className="grow" />
-        {!files && !activity && !planning && !automation && !recurring && !trash && <><label className="q glass">
+        <ProjectNavigation view={view} change={switchView} admin={w.myRole!=='MEMBER'}/>
+        <div className="studio-project-actions">
+        {!documents && !files && !activity && !planning && !automation && !recurring && !trash && <><label className="q glass">
           <Search />
           <input
             aria-label="Tìm công việc"
@@ -518,14 +496,15 @@ export function ProjectView({ project: p }: { project: Project }) {
         >
           <RefreshCw className={reload.busy ? 'spin' : ''} />
         </button>
+        </div>
       </div>
-      {!files && !activity && !planning && !automation && !recurring && !trash && filtered && !filters && (
+      {!documents && !files && !activity && !planning && !automation && !recurring && !trash && filtered && !filters && (
         <div className="boardActiveFilters" role="status">
           <span>Đang lọc công việc</span>
           <button className="link" onClick={clearFilters}>Xóa lọc</button>
         </div>
       )}
-      {!files && !activity && !planning && !automation && !recurring && !trash && filters && (
+      {!documents && !files && !activity && !planning && !automation && !recurring && !trash && filters && (
         <div className="filters subFilters glass">
           <select
             aria-label="Lọc trạng thái"
@@ -580,7 +559,7 @@ export function ProjectView({ project: p }: { project: Project }) {
         </div>
       )}
       <Problem error={members.error} retry={members.refetch} />
-      {trash ? <ProjectTrash key={p.id} pid={p.id} open={open}/> : recurring ? <ProjectRecurring pid={p.id} people={people} open={open} locked={locked}/> : automation ? <ProjectAutomation pid={p.id} people={people} open={open} locked={locked}/> : planning ? <ProjectPlanning pid={p.id} open={open} locked={locked}/> : activity ? <ProjectActivity projectId={p.id} open={open}/> : files ? <ProjectFiles projectId={p.id} open={open}/> : list ? (
+      <ViewMotion scene={view}>{documents ? <Suspense fallback={<Loading/>}><ProjectDocuments key={p.id} pid={p.id} locked={locked} admin={w.myRole!=='MEMBER'} openFiles={()=>switchView('files')} openTask={open}/></Suspense> : trash ? <ProjectTrash key={p.id} pid={p.id} open={open}/> : recurring ? <ProjectRecurring pid={p.id} people={people} open={open} locked={locked}/> : automation ? <ProjectAutomation pid={p.id} people={people} open={open} locked={locked}/> : planning ? <ProjectPlanning pid={p.id} open={open} locked={locked}/> : activity ? <ProjectActivity projectId={p.id} open={open}/> : files ? <ProjectFiles projectId={p.id} open={open} createDocument={locked?undefined:()=>switchView('documents')}/> : list ? (
         <TaskList key={uri} path={uri} members={people} open={open} />
       ) : board.error ? (
         <Problem error={board.error} retry={board.refetch} />
@@ -599,6 +578,7 @@ export function ProjectView({ project: p }: { project: Project }) {
       ) : (
         <Loading />
       )}
+      </ViewMotion>
       {customizing && <CustomizationDialog pid={p.id} wid={w.id} name={p.name} locked={locked} close={()=>setCustomizing(false)}/>}
       {showLabels && <LabelManager pid={p.id} close={()=>setShowLabels(false)}/>}
       {showMembers && <Modal title="Thành viên dự án" close={()=>setShowMembers(false)}>

@@ -9,7 +9,7 @@ test.skip(!email || !password, 'Provide credentials for an existing System Admin
 const button = (page, name) => page.getByRole('button', { name, exact: true })
 async function login(page, email, password) {
   await page.goto('/')
-  await page.getByRole('button',{name:'Dây kéo đèn'}).click()
+  await page.getByRole('button',{name:'Dây kéo đèn'}).press('Enter')
   await page.locator('[name=email]').fill(email)
   await page.locator('[name=password]').fill(password)
   await button(page, 'Đăng nhập').click()

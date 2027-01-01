@@ -531,3 +531,12 @@ body:has(.authExperience) .scene {display:none}
 @media(prefers-reduced-motion:reduce), (prefers-reduced-transparency:reduce) {
   :root[data-glass-quality='detail'] .authExperience .authGlassEdge {display:none!important}
 }
+
+/* The chain follows the pointer with a little lateral resistance. It only switches after a full pull. */
+.authPull{user-select:none;-webkit-user-select:none;touch-action:none}
+.authPullCord{transform:rotate(var(--pull-angle,0deg)) scaleY(var(--pull-scale,1));transition:transform 430ms cubic-bezier(.18,1.6,.38,1);will-change:transform}
+.authPullHandle{transform:translate(var(--pull-x,0px),var(--pull,0px)) rotate(calc(var(--pull-angle,0deg) * .5));transition:transform 430ms cubic-bezier(.18,1.6,.38,1),box-shadow 160ms}
+.authPull[data-pulling='true'] .authPullCord,.authPull[data-pulling='true'] .authPullHandle{transition:none}
+.authPull[data-armed='true'] .authPullHandle{box-shadow:0 0 0 4px #d9eaff30,0 0 22px #b5d9ffad;filter:brightness(1.18)}
+.authPull[data-pulling='true']{cursor:grabbing}
+@media(prefers-reduced-motion:reduce){.authPullCord,.authPullHandle{transition:none!important}}

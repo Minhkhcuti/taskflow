@@ -126,6 +126,7 @@ public class ExportService {
         new Dataset("automation_runs","SELECT * FROM automation_runs"+P),
         new Dataset("recurring_rules","SELECT * FROM recurring_rules"+P),
         new Dataset("recurring_runs","SELECT * FROM recurring_runs"+P),
+        new Dataset("project_documents","SELECT * FROM project_documents"+P),
         new Dataset("activity","SELECT * FROM activity_events WHERE workspace_id=?")
     );
     private static final String FILE_SCOPE=" FROM task_attachments a JOIN tasks t ON t.id=a.task_id JOIN projects p ON p.id=t.project_id WHERE p.workspace_id=?";

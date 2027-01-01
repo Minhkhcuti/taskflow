@@ -1,3 +1,4 @@
+import {FileReaderPage} from './files'
 import { useState, useEffect, useLayoutEffect, useCallback, useMemo, lazy, Suspense, type ReactNode } from 'react'
 import {
   Link,
@@ -54,6 +55,7 @@ import { Account, Inbox, Team, Preferences, ProjectSettings } from './people'
 import { Overview, Projects, MyWork } from './overview'
 import { CommandPalette, normalizeSearch, type Destination } from './navigation'
 import { SidebarGlass } from './sidebar-glass'
+import { ViewMotion } from './view-motion'
 import { useCollaboration } from './collaboration'
 import { NotificationBell, NotificationCenter, SyncIndicator, type NotificationInbox } from './notifications'
 import { WorkspaceActivity } from './activity'
@@ -177,6 +179,9 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
     <>
       <div className="sideBrand">
         <Link to={w ? base : '/'} aria-label="TaskFlow"><Brand /></Link>
+          <button type="button" className="icon sideCollapse" aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'} title={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'} aria-expanded={!collapsed} onClick={toggleSide}>
+            {collapsed ? <ChevronRight /> : <ChevronLeft />}
+          </button>
       </div>
       <button className="workspace" title={w?.name || 'Tạo không gian'} aria-label="Chuyển không gian làm việc" onClick={openSpaces}>
         <span className="tile">{w?.name.slice(0, 1).toUpperCase() || '+'}</span>
@@ -263,6 +268,8 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
     ...(w && writable(w) ? [{id:'new-project',title:'Tạo dự án',group:'Hành động',icon:Plus,run:()=>set('project')}] : []),
     {id:'new-space',title:'Tạo không gian',group:'Hành động',icon:Plus,run:()=>set('space')},
   ]
+  const reader=loc.pathname.match(/^\/reader\/tasks\/(\d+)\/attachments\/(\d+)$/)
+  if(reader)return <Context.Provider value={scope}><FileReaderPage task={reader[1]} file={reader[2]}/></Context.Provider>
   return (
     <Context.Provider value={scope}>
       <div className="app dashboardShell" data-collapsed={collapsed}>
@@ -270,9 +277,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
         <div className="workspaceAtmosphere" aria-hidden="true" />
         <aside className="glass side" aria-label="Thanh điều hướng">
           <SidebarGlass route={loc.pathname}>{sidebar}</SidebarGlass>
-          <button type="button" className="icon sideCollapse" aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'} title={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'} aria-expanded={!collapsed} onClick={toggleSide}>
-            {collapsed ? <ChevronRight /> : <ChevronLeft />}
-          </button>
+
         </aside>
         <main className="content" id="workspace-content" tabIndex={-1}>
           <header className="top row">
@@ -314,7 +319,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
               <Archive /> Không gian đã lưu trữ · Chỉ xem
             </div>
           )}
-          <Routes>
+          <ViewMotion scene={loc.pathname}><Routes>
             <Route path="/account" element={<Account me={me} />} />
             <Route path="/inbox" element={<Inbox />} />
             <Route path="/notifications" element={<div className="notification-page"><div className="heading"><h1>Thông báo</h1></div><div className="glass panel"><NotificationCenter status={sync}/></div></div>} />
@@ -374,7 +379,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
                 )
               }
             />
-          </Routes>
+          </Routes></ViewMotion>
           {w && <Problem error={projects.error} retry={() => projects.refetch()} />}
         </main>
         {popup === 'notifications' && <Modal title="Thông báo" close={close}><NotificationCenter compact close={close} status={sync}/><Link className="notification-all" to="/inbox" onClick={close}>Xem lời mời tham gia{inviteCount?' ('+inviteCount+')':''}</Link></Modal>}
