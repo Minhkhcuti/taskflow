@@ -12,6 +12,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.util.Objects;
 import com.taskflow.notification.NotificationService;
+import com.taskflow.planning.PlanningService;
 
 @Service
 public class TaskService {
@@ -22,9 +23,10 @@ public class TaskService {
     private final TaskAccess access;
     private final TaskOrdering ordering;
     private final NotificationService notifications;
+    private final PlanningService planning;
 
     public TaskService(TaskRepository tasks, TaskSearchRepository search, ProjectAccess projects,
-                       ProjectMemberRepository members, TaskAccess access, TaskOrdering ordering, NotificationService notifications) {
+                       ProjectMemberRepository members, TaskAccess access, TaskOrdering ordering, NotificationService notifications, PlanningService planning) {
         this.tasks = tasks;
         this.search = search;
         this.projects = projects;
@@ -32,6 +34,7 @@ public class TaskService {
         this.access = access;
         this.ordering = ordering;
         this.notifications = notifications;
+        this.planning = planning;
     }
 
     @Transactional
@@ -75,6 +78,7 @@ public class TaskService {
         validateDates(request.startDate(), request.dueDate());
         // Fetch ordering rows before editing the managed task (avoid premature auto-flush).
         var previousStatus = ctx.task().getStatus();
+        planning.checkTransition(taskId, previousStatus, TaskStatus.valueOf(request.status()));
         ordering.changeStatus(ctx.task(), TaskStatus.valueOf(request.status()));
         ctx.task().edit(request.title().strip(), description(request.description()),
                 TaskPriority.valueOf(request.priority()), request.startDate(), request.dueDate());
@@ -91,6 +95,7 @@ public class TaskService {
         access.requireEditor(ctx);
         access.requireVersion(ctx.task(), request.version());
         var previousStatus = ctx.task().getStatus();
+        planning.checkTransition(taskId, previousStatus, TaskStatus.valueOf(request.status()));
         ordering.changeStatus(ctx.task(), TaskStatus.valueOf(request.status()));
         tasks.flush();
         if (!Objects.equals(previousStatus, ctx.task().getStatus()))

@@ -22,6 +22,15 @@ const fallback: Record<number, string> = {
   429: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.',
 }
 const vi: Record<string, string> = {
+  'Task is blocked by unfinished dependencies':'Công việc đang bị chặn. Hãy hoàn thành việc tiên quyết trước.',
+  'A task cannot depend on itself':'Công việc không thể phụ thuộc vào chính nó.',
+  'Dependency would create a cycle':'Liên kết này tạo vòng lặp phụ thuộc.',
+  'Dependency task not found':'Không tìm thấy công việc trong dự án.',
+  'Dependency limit reached':'Đã đạt giới hạn số liên kết phụ thuộc.',
+  'Milestone not found':'Cột mốc không còn khả dụng.',
+  'Invalid milestone data':'Thông tin cột mốc chưa hợp lệ.',
+  'Milestone limit reached':'Dự án đã có tối đa 100 cột mốc.',
+
   'A timer is already running':'Bạn đã có một timer đang chạy.',
   'Time entry overlaps another session':'Khoảng thời gian bị trùng với phiên khác của bạn.',
   'Manual time must be in the past and last at most 24 hours':'Chọn khoảng thời gian trong quá khứ, tối đa 24 giờ.',

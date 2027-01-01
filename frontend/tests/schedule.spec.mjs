@@ -15,6 +15,7 @@ async function fixture(page,{archive=false}={}){
     const json=value=>route.fulfill({json:value})
     if(/^\/projects\/\d+\/organization$/.test(path))return json({labels:[],tasks:{},canManage:false})
     if(/^\/tasks\/\d+\/organization$/.test(path))return json({labels:[],labelIds:[],subtasks:[],canEdit:false})
+    if(path==='/projects/21/planning')return json({tasks:tasks.map(t=>({...t,milestoneId:null})),dependencies:[],milestones:[],canManage:!archive,today:'2027-01-01'})
     if(path==='/auth/refresh')return json({accessToken:'mock'})
     if(path==='/users/me')return json(me)
     if(path==='/workspaces')return json([space])

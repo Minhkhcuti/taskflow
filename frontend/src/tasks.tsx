@@ -31,6 +31,7 @@ import { Attachments } from './files'
 import { TaskActivity } from './activity'
 import { TaskOrganizationPanel } from './organization'
 import { TaskTimePanel } from './time-tracking'
+import { TaskPlanningPanel } from './planning'
 
 export function Options({ values }: { values: Record<string, string> }) {
   return (
@@ -305,12 +306,14 @@ export function Details({
   locked,
   members,
   close,
+  openTask,
 }: {
   pid: number
   id: number
   locked: boolean
   members: Member[]
   close: () => void
+  openTask: (id:number)=>void
 }) {
   const path = '/tasks/' + id
   const { data: t, error, refetch } = useData<Task>(path)
@@ -434,6 +437,7 @@ export function Details({
             {date(t.createdAt, true)}
           </small>
           <TaskOrganizationPanel pid={pid} tid={id} locked={locked || !t.canEdit}/>
+          <TaskPlanningPanel pid={pid} tid={id} locked={locked || !t.canEdit} open={openTask}/>
           <TaskTimePanel key={id} taskId={id} locked={locked || !t.canEdit}/>
           <Attachments taskId={id} locked={locked || !t.canEdit}/>
           <Comments id={id} locked={locked} />

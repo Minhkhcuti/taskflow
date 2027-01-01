@@ -13,6 +13,7 @@ async function fixture(page,{readonly=false}={}){
   await page.route('**/api/v1/**',async route=>{
     const req=route.request(),url=new URL(req.url()),path=url.pathname.replace('/api/v1',''),method=req.method()
     const json=value=>route.fulfill({json:value}),empty=()=>route.fulfill({status:204})
+    if(path==='/projects/21/planning')return json({tasks:[task,second].map(t=>({...t,milestoneId:null})),dependencies:[],milestones:[],canManage:!readonly,today:'2027-01-01'})
     if(path==='/auth/refresh')return json({accessToken:'mock'})
     if(path==='/users/me')return json(me)
     if(path==='/workspaces')return json([{...space,myRole:readonly?'MEMBER':'OWNER'}])

@@ -32,6 +32,7 @@ import {
   Paperclip,
   History,
   Tag,
+  Flag,
 } from 'lucide-react'
 import { api, cache, useData } from './api'
 import {
@@ -66,6 +67,7 @@ import { Schedule } from './schedule'
 import { ProjectFiles } from './files'
 import { ProjectActivity } from './activity'
 import { OrganizationContext, TaskDecorations, LabelManager, organizationPath, type Organization } from './organization'
+import { PlanningContext, usePlanIndex, planningPath, DependencyBadge, ProjectPlanning, type Plan } from './planning'
 import { currentDay, validDay, type ScheduleView, type CalendarMode } from './schedule-dates'
 
 type Move = (t: Task, status: Status, index: number) => void
@@ -119,7 +121,7 @@ function TaskContent({ t, members }: { t: Task; members: Member[] }) {
         <span className="taskNum">#{t.id}</span>
       </span>
       <b className="cardTitle">{t.title}</b>
-      <TaskDecorations id={t.id}/>
+      <TaskDecorations id={t.id}/><DependencyBadge id={t.id}/>
       <span className="row taskInfo">
         <Due t={t} />
         {t.description && <AlignLeft size={14} />}
@@ -320,7 +322,7 @@ function TaskList({ path, members, open }: { path: string; members: Member[]; op
           {data.items.map((t) => (
             <button key={t.id} className="line workRow" onClick={() => open(t.id)}>
               <span className="taskNum">#{t.id}</span>
-              <span className="grow org-list-title"><b className="crop">{t.title}</b><TaskDecorations id={t.id}/></span>
+              <span className="grow org-list-title"><b className="crop">{t.title}</b><TaskDecorations id={t.id}/><DependencyBadge id={t.id}/></span>
               <PriorityTag t={t} />
               <Due t={t} />
               <State value={t.status} />
@@ -338,10 +340,11 @@ export function ProjectView({ project: p }: { project: Project }) {
   const [params, set] = useSearchParams()
   const id = Number(params.get('task'))
   const rawView = params.get('view')
-  const view = rawView === 'list' || rawView === 'calendar' || rawView === 'timeline' || rawView === 'gantt' || rawView === 'files' || rawView === 'activity' ? rawView : 'board'
+  const view = rawView === 'list' || rawView === 'calendar' || rawView === 'timeline' || rawView === 'gantt' || rawView === 'files' || rawView === 'activity' || rawView === 'planning' ? rawView : 'board'
   const list = view === 'list'
   const files = view === 'files'
   const activity = view === 'activity'
+  const planning = view === 'planning'
   const calendarDay = params.get('date')
   const day = validDay(calendarDay) ? calendarDay : currentDay()
   const periodMode = params.get('period')
@@ -378,8 +381,10 @@ export function ProjectView({ project: p }: { project: Project }) {
   const path = '/projects/' + p.id
   const members = useData<Member[]>(path + '/members'),
     people = members.data || []
-  const board = useData<Board>(path + '/board', !list && !files && !activity)
+  const board = useData<Board>(path + '/board', !list && !files && !activity && !planning)
   const organization = useData<Organization>(organizationPath(p.id))
+  const plan = useData<Plan>(planningPath(p.id))
+  const planIndex=usePlanIndex(plan.data)
   useEffect(()=>{ if(label && organization.data && !organization.data.labels.some(l=>String(l.id)===label)) setLabel('') },[label,organization.data])
   const locked =
     p.status === 'ARCHIVED' || w.status === 'ARCHIVED' || (!list && !!board.data?.readOnly)
@@ -406,7 +411,7 @@ export function ProjectView({ project: p }: { project: Project }) {
     (!term || [t.title, t.description].some((s) => s?.toLowerCase().includes(term.toLowerCase())))
   const uri = path + '/tasks?' + query.toString()
   const clearFilters = () => { choose(''); prio(''); pick(''); search(''); apply(''); setLabel('') }
-  const switchView = (nextView: 'board'|'list'|'files'|'activity'|ScheduleView) => {
+  const switchView = (nextView: 'board'|'list'|'files'|'activity'|'planning'|ScheduleView) => {
     const next = new URLSearchParams(params)
     if (nextView !== 'board') next.set('view',nextView)
     else next.delete('view')
@@ -414,7 +419,7 @@ export function ProjectView({ project: p }: { project: Project }) {
   }
   const reload = useAction()
   return (
-    <OrganizationContext.Provider value={organization.data}><div className="projectView">
+    <PlanningContext.Provider value={{index:plan.error?undefined:planIndex,error:plan.error,retry:()=>void plan.refetch()}}><OrganizationContext.Provider value={organization.data}><div className="projectView">
       <div className="heading">
         <div className="projectTitle">
           <h1>{p.name}</h1>
@@ -458,6 +463,7 @@ export function ProjectView({ project: p }: { project: Project }) {
             ['calendar','Lịch',CalendarDays],
             ['timeline','Timeline',CalendarRange],
             ['gantt','Gantt',ChartGantt],
+            ['planning','Cột mốc',Flag],
             ['files','Tệp',Paperclip],
             ['activity','Hoạt động',History],
           ] as const).map(([key,label,Icon])=><button key={key} type="button" aria-pressed={view===key} onClick={()=>switchView(key)}>
@@ -465,7 +471,7 @@ export function ProjectView({ project: p }: { project: Project }) {
           </button>)}
         </div>
         <span className="grow" />
-        {!files && !activity && <><label className="q glass">
+        {!files && !activity && !planning && <><label className="q glass">
           <Search />
           <input
             aria-label="Tìm công việc"
@@ -498,13 +504,13 @@ export function ProjectView({ project: p }: { project: Project }) {
           <RefreshCw className={reload.busy ? 'spin' : ''} />
         </button>
       </div>
-      {!files && !activity && filtered && !filters && (
+      {!files && !activity && !planning && filtered && !filters && (
         <div className="boardActiveFilters" role="status">
           <span>Đang lọc công việc</span>
           <button className="link" onClick={clearFilters}>Xóa lọc</button>
         </div>
       )}
-      {!files && !activity && filters && (
+      {!files && !activity && !planning && filters && (
         <div className="filters subFilters glass">
           <select
             aria-label="Lọc trạng thái"
@@ -559,7 +565,7 @@ export function ProjectView({ project: p }: { project: Project }) {
         </div>
       )}
       <Problem error={members.error} retry={members.refetch} />
-      {activity ? <ProjectActivity projectId={p.id} open={open}/> : files ? <ProjectFiles projectId={p.id} open={open}/> : list ? (
+      {planning ? <ProjectPlanning pid={p.id} open={open} locked={locked}/> : activity ? <ProjectActivity projectId={p.id} open={open}/> : files ? <ProjectFiles projectId={p.id} open={open}/> : list ? (
         <TaskList key={uri} path={uri} members={people} open={open} />
       ) : board.error ? (
         <Problem error={board.error} retry={board.refetch} />
@@ -608,8 +614,9 @@ export function ProjectView({ project: p }: { project: Project }) {
           locked={locked}
           members={people}
           close={() => open(0)}
+          openTask={open}
         />
       )}
-    </div></OrganizationContext.Provider>
+    </div></OrganizationContext.Provider></PlanningContext.Provider>
   )
 }
