@@ -32,6 +32,7 @@ import {
   ShieldCheck,
   History,
   ChartNoAxesCombined,
+  Timer,
 } from 'lucide-react'
 import { EntityForm } from './entity-form'
 import { session, useData } from './api'
@@ -55,10 +56,12 @@ import { SidebarGlass } from './sidebar-glass'
 import { useCollaboration } from './collaboration'
 import { NotificationBell, NotificationCenter, SyncIndicator, type NotificationInbox } from './notifications'
 import { WorkspaceActivity } from './activity'
+import { TimeIndicator } from './time-tracking'
 
 // Board, task editor and drag-and-drop are loaded only when opening a project.
 const ProjectView = lazy(() => import('./project').then(module => ({default:module.ProjectView})))
 const Reports = lazy(() => import('./reports').then(module => ({default:module.Reports})))
+const Timesheet = lazy(() => import('./timesheet').then(module => ({default:module.Timesheet})))
 const emptyProjects: Project[] = []
 
 
@@ -155,6 +158,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
         { to: base + '/projects', icon: FolderKanban, title: 'Dự án' },
         { to: base + '/people', icon: UsersRound, title: 'Thành viên' },
         { to: base + '/activity', icon: History, title: 'Hoạt động' },
+        { to: base + '/timesheet', icon: Timer, title: 'Timesheet' },
         { to: base + '/reports', icon: ChartNoAxesCombined, title: 'Báo cáo' },
         { to: base + '/settings', icon: Settings2, title: 'Cài đặt' },
       ]
@@ -294,6 +298,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
               <span>Tìm nhanh</span>
               <kbd>Ctrl K</kbd>
             </button>
+            <TimeIndicator/>
             {toggle}
             <SyncIndicator status={sync}/>
             <NotificationBell count={notificationInbox.data?.unreadCount||0} open={()=>set('notifications')}/>
@@ -316,6 +321,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
                 <Route path={base + '/mine'} element={<MyWork key={base} />} />
                 <Route path={base + '/people'} element={<Team key={base} />} />
                 <Route path={base + '/activity'} element={<WorkspaceActivity key={base} />} />
+                <Route path={base + '/timesheet'} element={<Suspense fallback={<Loading/>}><Timesheet key={base}/></Suspense>} />
                 <Route path={base + '/reports'} element={<Suspense fallback={<Loading/>}><Reports key={base}/></Suspense>} />
                 <Route path={base + '/settings'} element={<Preferences key={base} />} />
                 <Route path={base + '/projects'} element={<Projects key={base} />} />

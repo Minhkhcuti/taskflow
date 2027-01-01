@@ -5,7 +5,7 @@ export type SyncStatus = 'connecting' | 'live' | 'retrying' | 'paused'
 type Revision = { dataRevision: string; inboxRevision: string }
 export const isNotification = (q: {queryKey: readonly unknown[]}) => String(q.queryKey[0]).startsWith('/notifications')
 const collaborative = (q: {queryKey: readonly unknown[]}) =>
-  /^\/(workspaces|projects|tasks|dashboard|invitations)(\/|\?|$)/.test(String(q.queryKey[0]))
+  /^\/(workspaces|projects|tasks|dashboard|invitations|time)(\/|\?|$)/.test(String(q.queryKey[0]))
 
 // One cancellable request per visible authenticated tab. No credentials in URLs.
 export function useCollaboration(userId?: number) {

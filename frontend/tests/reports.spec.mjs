@@ -23,6 +23,8 @@ async function fixture(page,{fail=false}={}){
     if(path==='/invitations')return json([])
     if(path==='/notifications')return json({items:[],unreadCount:0,nextBeforeId:null})
     if(path==='/collaboration/watch')return json({dataRevision:'0'.repeat(32),inboxRevision:'0'.repeat(32)})
+    if(path==='/time/active')return json({active:null,serverNow:stamp})
+    if(path==='/workspaces/7/time-summary')return json({today,from:url.searchParams.get('from'),to:url.searchParams.get('to'),projects:projects.map(p=>({id:p.id,name:p.name})),members:people,days:[],estimates:[]})
     if(path==='/workspaces/7/reports'){
       if(fail)return route.fulfill({status:403,json:{detail:'Forbidden'}})
       const from=url.searchParams.get('from')||'2026-12-03',to=url.searchParams.get('to')||today
