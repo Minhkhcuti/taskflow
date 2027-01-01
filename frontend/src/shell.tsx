@@ -423,7 +423,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
             </div>
           </Modal>
         )}
-        {popup === 'search' && <CommandPalette entries={destinations} close={close}/>}
+        {popup === 'search' && <CommandPalette entries={destinations} spaces={all} open={nav} close={close}/>}
       </div>
     </Context.Provider>
   )
