@@ -394,7 +394,7 @@ export function Details({
                 disabled={a.busy}
                 className="icon red"
                 label="Xóa công việc"
-                confirm={'Xóa công việc “' + t.title + '” khỏi dự án?'}
+                confirm={'Chuyển “' + t.title + '” vào thùng rác? Có thể khôi phục trong 30 ngày. Liên kết phụ thuộc và cột mốc sẽ bị gỡ.'}
                 path={path + '?version=' + t.version}
                 method="DELETE"
                 after={close}

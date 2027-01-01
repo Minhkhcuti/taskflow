@@ -122,6 +122,8 @@ public class TaskService {
         var ctx = access.forWrite(taskId, actorId);
         access.requireAdministrator(ctx);
         access.requireVersion(ctx.task(), version);
+        if (tasks.hasRunningTimer(taskId))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Stop active timers before deleting task");
         ordering.compactAfterRemoval(ctx.task());
         ctx.task().softDelete();
         tasks.flush();
