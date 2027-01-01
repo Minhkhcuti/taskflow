@@ -23,7 +23,7 @@ const categoryInfo={
   WORKSPACE:{label:'Không gian',Icon:Building2},
   INVITATION:{label:'Lời mời',Icon:Mail},
 }
-const fields:Record<string,string>={NAME:'tên',TITLE:'tiêu đề',DESCRIPTION:'mô tả',STATUS:'trạng thái',PRIORITY:'mức ưu tiên',ASSIGNEE:'người phụ trách',START_DATE:'ngày bắt đầu',DUE_DATE:'hạn hoàn thành',ROLE:'vai trò',POSITION:'vị trí',LABEL:'nhãn',LABEL_COLOR:'màu nhãn',SUBTASK:'việc con',SUBTASK_DONE:'tiến độ việc con',TIME_ESTIMATE:'ước tính thời gian',TIME_ENTRY:'phiên thời gian',TIME_STARTED:'timer',TIME_STOPPED:'timer'}
+const fields:Record<string,string>={NAME:'tên',TITLE:'tiêu đề',DESCRIPTION:'mô tả',STATUS:'trạng thái',PRIORITY:'mức ưu tiên',ASSIGNEE:'người phụ trách',START_DATE:'ngày bắt đầu',DUE_DATE:'hạn hoàn thành',ROLE:'vai trò',POSITION:'vị trí',LABEL:'nhãn',LABEL_COLOR:'màu nhãn',SUBTASK:'việc con',SUBTASK_DONE:'tiến độ việc con',TIME_ESTIMATE:'ước tính thời gian',TIME_ENTRY:'phiên thời gian',TIME_STARTED:'timer',TIME_STOPPED:'timer',DEPENDENCY:'phụ thuộc',MILESTONE:'cột mốc',MILESTONE_DATE:'hạn cột mốc',MILESTONE_DESCRIPTION:'mô tả cột mốc',MILESTONE_LINK:'cột mốc'}
 const statusText:Record<string,string>={...states,...invites,ACTIVE:'Đang hoạt động',ARCHIVED:'Đã lưu trữ'}
 function value(e:ActivityEvent, text:string|null){
   if(text===null)return e.field==='ASSIGNEE'?'Chưa giao':'Chưa đặt'
@@ -33,11 +33,14 @@ function value(e:ActivityEvent, text:string|null){
   if(e.field==='STATUS')return statusText[text]||text
   if(e.field==='PRIORITY')return priorities[text as keyof typeof priorities]||text
   if(e.field==='ROLE')return roles[text as keyof typeof roles]||text
-  if((e.field==='START_DATE'||e.field==='DUE_DATE')&&/^\d{4}-\d{2}-\d{2}$/.test(text))return text.split('-').reverse().join('/')
+  if((e.field==='START_DATE'||e.field==='DUE_DATE'||e.field==='MILESTONE_DATE')&&/^\d{4}-\d{2}-\d{2}$/.test(text))return text.split('-').reverse().join('/')
   return text
 }
 function sentence(e:ActivityEvent){
   const name=categoryInfo[e.category]?.label.toLowerCase()||'dữ liệu'
+  if(e.field==='DEPENDENCY')return e.oldValue===null?'đã thêm việc tiên quyết cho công việc':'đã gỡ việc tiên quyết khỏi công việc'
+  if(e.field==='MILESTONE')return e.oldValue===null?'đã tạo cột mốc':e.newValue===null?'đã xóa cột mốc':'đã đổi tên cột mốc'
+  if(e.field==='MILESTONE_LINK')return 'đã thay đổi cột mốc của công việc'
   if(e.field==='TIME_STARTED')return 'đã bắt đầu timer cho công việc'
   if(e.field==='TIME_STOPPED')return 'đã dừng timer cho công việc'
   if(e.field==='TIME_ENTRY')return e.oldValue===null?'đã ghi thời gian cho công việc':e.newValue===null?'đã xóa phiên thời gian của công việc':'đã chỉnh sửa phiên thời gian của công việc'

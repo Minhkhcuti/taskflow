@@ -3,6 +3,7 @@ import { CalendarDays, CalendarClock, ChevronLeft, ChevronRight, Plus, Clock3, A
 import { type Task, type Member, states, byId } from './model'
 import { Avatar, Dot, PriorityTag, State, Pager } from './ui'
 import { currentDay, validDay, addDays, addMonths, dayDistance, weekStart, days, period, periodTitle, fmt, shortDay, spanOf, intersects, type CalendarMode, type ScheduleView } from './schedule-dates'
+import { DependencyBadge, usePlanning } from './planning'
 import './schedule.css'
 
 type Props = {
@@ -27,7 +28,7 @@ function TaskRow({task:t,members,open}:{task:Task;members:Member[];open:(id:numb
   const name=byId(members,t.assigneeId)
   return <button type="button" className="schedule-task-row" onClick={()=>open(t.id)} aria-label={'Mở '+t.title}>
     <span className={'schedule-task-mark '+statusClass(t)}><Dot status={t.status}/></span>
-    <span className="schedule-task-info"><strong>{t.title}</strong><small>{dateLabel(t)}</small></span>
+    <span className="schedule-task-info"><strong>{t.title}</strong><small>{dateLabel(t)}</small><DependencyBadge id={t.id}/></span>
     <PriorityTag t={t}/>
     <span className="schedule-row-state"><State value={t.status}/></span>
     <Avatar revision={members.find(m=>m.userId===t.assigneeId)?.avatarRevision} id={t.assigneeId} name={name} size={29}/>
@@ -97,19 +98,25 @@ function Timeline({rows,start,end,members,open}:{rows:Scheduled[];start:string;e
 function Gantt({rows,start,end,members,open}:{rows:Scheduled[];start:string;end:string;members:Member[];open:Props['open']}) {
   const dates=days(start,end), count=dates.length, now=currentDay()
   const style={'--schedule-days':count} as CSSProperties
-  return <div className="schedule-gantt-scroll" tabIndex={0} aria-label="Biểu đồ Gantt, cuộn ngang để xem">
+  const {index}=usePlanning()
+  const [showLinks,setShowLinks]=useState(true)
+  const rowIndex=new Map(rows.map((r,i)=>[r.task.id,{...r,i}]))
+  const edges=index?.data.dependencies.filter(e=>rowIndex.has(e.taskId)&&rowIndex.has(e.predecessorId))||[]
+  const markers=new Map<string,string[]>()
+  for(const m of index?.data.milestones||[]){if(m.dueDate>=start&&m.dueDate<=end){if(!markers.has(m.dueDate))markers.set(m.dueDate,[]);markers.get(m.dueDate)!.push(m.title)}}
+  return <><div className="plan-gantt-tools"><span><i className="plan-diamond"/> Cột mốc</span><span><i className="plan-edge-sample"/> Quan hệ tiên quyết</span><label><input type="checkbox" checked={showLinks} onChange={e=>setShowLinks(e.target.checked)}/> Hiện liên kết ({edges.length})</label></div> <div className="schedule-gantt-scroll" tabIndex={0} aria-label="Biểu đồ Gantt, cuộn ngang để xem">
     <div className="schedule-gantt" style={style}>
       <div className="schedule-gantt-head schedule-gantt-row">
         <span className="schedule-gantt-name"><strong>Công việc</strong><small>{rows.length} hàng</small></span>
-        <div className="schedule-gantt-dates">{dates.map(d=><span key={d} data-today={d===now} title={d}><small>{fmt(d,{weekday:'short'})}</small><b>{Number(d.slice(8,10))}{d===start||d.endsWith('-01')?'/'+Number(d.slice(5,7)):''}</b></span>)}</div>
+        <div className="schedule-gantt-dates">{dates.map(d=><span key={d} data-today={d===now} title={d}><small>{fmt(d,{weekday:'short'})}</small><b>{Number(d.slice(8,10))}{d===start||d.endsWith('-01')?'/'+Number(d.slice(5,7)):''}</b>{markers.has(d)&&<i className="plan-diamond" aria-label={'Cột mốc: '+markers.get(d)!.join(', ')} title={markers.get(d)!.join(' · ')}/>}</span>)}</div>
       </div>
       {rows.map(({task:t,span})=>{
         const clippedStart=span.start<start?start:span.start,clippedEnd=span.end>end?end:span.end
         const first=dayDistance(start,clippedStart)+1,last=dayDistance(start,clippedEnd)+2
         const name=byId(members,t.assigneeId)
-        return <div className="schedule-gantt-row" key={t.id}>
+        return <div className="schedule-gantt-row plan-gantt-task" key={t.id}>
           <button type="button" className="schedule-gantt-name" onClick={()=>open(t.id)} aria-label={'Mở '+t.title}>
-            <Dot status={t.status}/><span><strong>{t.title}</strong><small>{name||'Chưa giao'} · {dateLabel(t)}</small></span><ChevronRight size={14}/>
+            <Dot status={t.status}/><span><strong>{t.title}</strong><small>{name||'Chưa giao'} · {dateLabel(t)}</small>{index?.blocked.has(t.id)&&<small className="plan-gantt-blocked">Bị chặn</small>}</span><ChevronRight size={14}/>
           </button>
           <div className="schedule-gantt-track">
             {dates.map((d,i)=><span className="schedule-gantt-cell" key={d} style={{gridColumn:i+1}} data-today={d===now}/>)}
@@ -119,9 +126,13 @@ function Gantt({rows,start,end,members,open}:{rows:Scheduled[];start:string;end:
           </div>
         </div>
       })}
+      {showLinks&&edges.length>0&&<svg className="plan-gantt-arrows" aria-hidden="true" viewBox={'0 0 '+(count*40)+' '+(rows.length*55)} preserveAspectRatio="none" style={{height:rows.length*55}}>
+        <defs><marker id="plan-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L7 3.5 L0 7 Z" fill="context-stroke"/></marker></defs>
+        {edges.map(e=>{const p=rowIndex.get(e.predecessorId)!,t=rowIndex.get(e.taskId)!,x1=Math.min(count*40-3,(dayDistance(start,p.span.end>end?end:p.span.end)+1)*40-3),x2=Math.max(3,dayDistance(start,t.span.start<start?start:t.span.start)*40+3),y1=p.i*55+27.5,y2=t.i*55+27.5,bend=Math.min(count*40-1,x1+10),tail=Math.max(1,x2-10),mid=y2+(y1<y2?-20:20);return <path key={e.taskId+':'+e.predecessorId} className={p.task.status==='DONE'?'plan-arrow-ready':'plan-arrow-wait'} vectorEffect="non-scaling-stroke" markerEnd="url(#plan-arrow)" d={x2>x1+20?'M'+x1+' '+y1+' H'+((x1+x2)/2)+' V'+y2+' H'+x2:'M'+x1+' '+y1+' H'+bend+' V'+mid+' H'+tail+' V'+y2+' H'+x2}/>})}
+      </svg>}
       {!rows.length&&<EmptySchedule text="Chưa có công việc trong khoảng này."/>}
     </div>
-  </div>
+  </div></>
 }
 export function Schedule({view,tasks,members,day,mode,ganttWeeks,changeMode,changeWeeks,changeDay,open,create}:Props) {
   const [showUnscheduled,setShowUnscheduled]=useState(false)
@@ -169,7 +180,7 @@ export function Schedule({view,tasks,members,day,mode,ganttWeeks,changeMode,chan
         <DayAgenda date={safeDay} rows={dayRows} members={members} open={open} create={create}/>
       </>}
       {view==='timeline'&&<PagedRows key={view+range.start+range.end} items={rows} render={page=><Timeline rows={page} start={range.start} end={range.end} members={members} open={open}/>}/>}
-      {view==='gantt'&&<><PagedRows key={view+range.start+range.end} items={rows} render={page=><Gantt rows={page} start={range.start} end={range.end} members={members} open={open}/>}/><p className="schedule-gantt-note">Thanh nét đứt: chỉ có một mốc ngày. Chọn công việc để xem hoặc sửa lịch.</p></>}
+      {view==='gantt'&&<><PagedRows key={view+range.start+range.end} items={rows} render={page=><Gantt rows={page} start={range.start} end={range.end} members={members} open={open}/>}/><p className="schedule-gantt-note">Thanh nét đứt: chỉ có một mốc ngày. Mũi tên chỉ nối những công việc trên trang và trong khoảng đang xem; các liên kết khác có trong Cột mốc.</p></>}
       <div className="schedule-legend">{Object.entries(states).map(([status,label])=><span className={'schedule-legend-item schedule-status-'+status} key={status}><i/>{label}</span>)}</div>
     </div>
     <section className="schedule-unscheduled glass">

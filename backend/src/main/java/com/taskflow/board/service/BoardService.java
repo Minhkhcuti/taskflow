@@ -16,6 +16,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import com.taskflow.notification.NotificationService;
+import com.taskflow.planning.PlanningService;
 
 @Service
 public class BoardService {
@@ -24,13 +25,15 @@ public class BoardService {
     private final TaskRepository tasks;
     private final NotificationService notifications;
     private final ActivityActor activity;
+    private final PlanningService planning;
 
-    public BoardService(ProjectAccess projects, TaskAccess access, TaskRepository tasks, NotificationService notifications, ActivityActor activity) {
+    public BoardService(ProjectAccess projects, TaskAccess access, TaskRepository tasks, NotificationService notifications, ActivityActor activity, PlanningService planning) {
         this.projects = projects;
         this.access = access;
         this.tasks = tasks;
         this.notifications = notifications;
         this.activity = activity;
+        this.planning = planning;
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -55,6 +58,7 @@ public class BoardService {
 
         TaskStatus target = TaskStatus.valueOf(request.targetStatus());
         TaskStatus source = task.getStatus();
+        planning.checkTransition(task.getId(), source, target);
         List<Task> from = columns.get(source);
         List<Task> to = columns.get(target);
         int previousIndex = from.indexOf(task);
