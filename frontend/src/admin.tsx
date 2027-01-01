@@ -15,6 +15,7 @@ import {
   UserRoundCheck,
   KeyRound,
   ChevronRight,
+  ChevronLeft,
   CheckCircle2,
   LockKeyhole,
   Menu,
@@ -24,6 +25,8 @@ import {
 import { api, session, cache, useData } from './api'
 import { Avatar, Brand, Empty, Loading, Modal, Pager, Problem, useAction } from './ui'
 import type { Me } from './model'
+import { SidebarGlass } from './sidebar-glass'
+import { AdminDistribution, AdminTrend } from './admin-charts'
 
 const sections = [
   { route: '', title: 'Tổng quan', Icon: LayoutDashboard },
@@ -74,7 +77,7 @@ type AuditRow = {
 }
 type Row = UserRow | SpaceRow | ProjectRow | AuditRow
 type Page = { items: Row[]; page: number; size: number; totalElements: number; totalPages: number }
-type AdminStats = {
+export type AdminStats = {
   users: number
   enabledUsers: number
   admins: number
@@ -109,6 +112,7 @@ function when(v: string) {
         year: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
+        timeZone: 'Asia/Ho_Chi_Minh',
       })
     : '—'
 }
@@ -135,7 +139,7 @@ function Stat({
   icon: ReactNode
 }) {
   return (
-    <div className="glass adminStat">
+    <div className="glass panel adminStat">
       <div className="row">
         <span>{title}</span>
         <span className="grow" />
@@ -196,7 +200,7 @@ function Overview() {
         />
       </div>
       <div className="adminOverview">
-        <section className="glass adminPanel">
+        <section className="glass panel adminPanel">
           <div className="adminPanelTitle">
             <h2>Tình trạng hệ thống</h2>
             <Link to="/admin/health">
@@ -237,38 +241,10 @@ function Overview() {
             <Progress total={d.tasks} value={d.completedTasks} />
           </div>
         </section>
-        <section className="glass adminPanel">
-          <div className="adminPanelTitle">
-            <h2>Phân bố tài khoản</h2>
-            <Link to="/admin/users">
-              Quản lý <ChevronRight size={15} />
-            </Link>
-          </div>
-          <div
-            className="adminRing"
-            style={{
-              background:
-                'conic-gradient(#1f9d62 ' +
-                (d.users ? (d.enabledUsers / d.users) * 100 : 0) +
-                '%, var(--line) 0)',
-            }}
-          >
-            <div>
-              <strong>{number(d.users)}</strong>
-              <small>Tài khoản</small>
-            </div>
-          </div>
-          <div className="adminLegend">
-            <span>
-              <i /> Hoạt động <b>{number(d.enabledUsers)}</b>
-            </span>
-            <span>
-              <i /> Đã khóa <b>{number(d.users - d.enabledUsers)}</b>
-            </span>
-          </div>
-        </section>
+        <AdminDistribution stats={d} />
       </div>
-      <section className="glass adminPanel">
+      <AdminTrend />
+      <section className="glass panel adminPanel">
         <div className="adminPanelTitle">
           <h2>Nhật ký gần đây</h2>
           <Link to="/admin/audit">
@@ -593,7 +569,7 @@ function Listing({ kind, me }: { kind: 'users' | 'workspaces' | 'projects' | 'au
           ['ARCHIVED', 'Đã lưu trữ'],
         ]
   return (
-    <section className="glass adminPanel adminListing">
+    <section className="glass panel adminPanel adminListing">
       <div className="adminTableControls">
         <div className="row adminSearch">
           <Search size={17} />
@@ -658,7 +634,7 @@ function Listing({ kind, me }: { kind: 'users' | 'workspaces' | 'projects' | 'au
 function Health() {
   const h = useData<{ backend: string; database: string; schemaVersion: string }>('/admin/health')
   return (
-    <section className="glass adminPanel">
+    <section className="glass panel adminPanel">
       <div className="adminPanelTitle">
         <h2>Kiểm tra kết nối</h2>
         <button className="soft" onClick={() => h.refetch()}>
@@ -699,6 +675,7 @@ function Health() {
 export function AdminPortal({ me, toggle }: { me: Me; toggle: ReactNode }) {
   const loc = useLocation(),
     [mobile, setMobile] = useState(false),
+    [collapsed, setCollapsed] = useState(() => localStorage.getItem('tf-sidebar') === 'collapsed'),
     out = useAction()
   const section =
     sections.find(
@@ -726,49 +703,47 @@ export function AdminPortal({ me, toggle }: { me: Me; toggle: ReactNode }) {
     audit: 'Lịch sử các thay đổi quyền và trạng thái tài khoản.',
     health: 'Kiểm tra khả năng phản hồi của các dịch vụ.',
   }
+  function collapse() {
+    const next = !collapsed
+    setCollapsed(next)
+    localStorage.setItem('tf-sidebar', next ? 'collapsed' : 'expanded')
+  }
+  const sidebar = <>
+    <div className="sideBrand"><Brand /></div>
+    <div className="workspace row adminArea">
+      <span className="tile"><ShieldCheck size={19}/></span>
+      <div className="grow crop"><b>System Admin</b><small>Quản trị hệ thống</small></div>
+    </div>
+    <nav aria-label="Điều hướng quản trị">
+      {sections.map(s => <NavLink end key={s.route} to={'/admin' + (s.route ? '/' + s.route : '')} aria-label={s.title} title={s.title}>
+        <s.Icon/><span className="navLabel">{s.title}</span>
+      </NavLink>)}
+    </nav>
+    <div className="adminSideBottom">
+      <Link to="/" className="soft adminBack" aria-label="Về TaskFlow" title="Về TaskFlow"><ArrowLeft size={17}/><span className="navLabel">Về TaskFlow</span></Link>
+      <div className="profile row">
+        <Avatar revision={me.avatarRevision} id={me.id} name={me.fullName}/>
+        <div className="grow crop">{me.fullName}<small>System Admin</small></div>
+        <button aria-label="Đăng xuất" title="Đăng xuất" className="icon" onClick={() => out.run(session.logout)}><LogOut/></button>
+      </div>
+      {out.problem}
+    </div>
+  </>
   return (
-    <div className="app adminApp">
-      <aside className={'glass side adminSide ' + (mobile ? 'show' : '')}>
-        <Brand />
-        <div className="adminArea">
-          <ShieldCheck size={21} />
-          <div>
-            <b>System Admin</b>
-            <small>Quản trị hệ thống</small>
-          </div>
-        </div>
-        <nav>
-          {sections.map((s) => (
-            <NavLink end key={s.route} to={'/admin' + (s.route ? '/' + s.route : '')}>
-              <s.Icon />
-              {s.title}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="adminSideBottom">
-          <Link to="/" className="soft">
-            <ArrowLeft size={16} />
-            Về TaskFlow
-          </Link>
-          <div className="profile row">
-            <Avatar revision={me.avatarRevision} id={me.id} name={me.fullName} />
-            <div className="grow crop">
-              {me.fullName}
-              <small>System Admin</small>
-            </div>
-            <button aria-label="Đăng xuất" className="icon" onClick={() => out.run(session.logout)}>
-              <LogOut />
-            </button>
-          </div>
-          {out.problem}
-        </div>
+    <div className="app dashboardShell adminApp" data-collapsed={collapsed}>
+      <a className="skipMain" href="#admin-content">Đến nội dung</a>
+      <div className="workspaceAtmosphere" aria-hidden="true"/>
+      <aside className="glass side adminSide" aria-label="Thanh điều hướng quản trị">
+        <SidebarGlass route={loc.pathname}>{sidebar}</SidebarGlass>
+        <button type="button" className="icon sideCollapse" aria-label={collapsed?'Mở rộng thanh bên':'Thu gọn thanh bên'} title={collapsed?'Mở rộng thanh bên':'Thu gọn thanh bên'} aria-expanded={!collapsed} onClick={collapse}>{collapsed?<ChevronRight/>:<ChevronLeft/>}</button>
       </aside>
-      <main className="content adminContent">
+      <main className="content adminContent" id="admin-content" tabIndex={-1}>
         <header className="top row">
           <button
             aria-label="Menu quản trị"
-            className="icon glass adminMenu"
-            onClick={() => setMobile(!mobile)}
+            className="icon glass mobile adminMenu"
+            aria-expanded={mobile}
+            onClick={() => setMobile(true)}
           >
             <Menu />
           </button>
@@ -776,23 +751,20 @@ export function AdminPortal({ me, toggle }: { me: Me; toggle: ReactNode }) {
             <ShieldCheck size={17} />
             <Link to="/admin">Quản trị</Link>
             <ChevronRight size={14} />
-            <strong>{section.title}</strong>
+            <strong className="crop">{section.title}</strong>
           </div>
           {toggle}
           <Link className="icon glass" title="Về TaskFlow" aria-label="Về TaskFlow" to="/">
             <ExternalLink size={18} />
           </Link>
         </header>
-        <div className="adminHeading">
+        <div className="adminHeading dashHeading">
           <div>
             <h1>{section.title}</h1>
             <p>{desc[section.route]}</p>
           </div>
           {section.route === '' && (
-            <Link to="/admin/users" className="primary">
-              <UsersRound size={16} />
-              Quản lý tài khoản
-            </Link>
+            <div className="row adminHeadingActions"><button className="soft" onClick={()=>void cache.invalidateQueries({predicate:q=>String(q.queryKey[0]).startsWith('/admin/')})}><RefreshCw size={16}/> Cập nhật</button><Link to="/admin/users" className="primary"><UsersRound size={16}/> Quản lý tài khoản</Link></div>
           )}
         </div>
         {section.route === '' ? (
@@ -803,6 +775,7 @@ export function AdminPortal({ me, toggle }: { me: Me; toggle: ReactNode }) {
           <Listing key={section.route} kind={section.route} me={me} />
         )}
       </main>
+      {mobile && <Modal title="Điều hướng quản trị" close={()=>setMobile(false)}><div className="mobileNav adminMobileNav" onClick={e=>{if((e.target as HTMLElement).closest?.('nav a'))setMobile(false)}}>{sidebar}</div></Modal>}
     </div>
   )
 }

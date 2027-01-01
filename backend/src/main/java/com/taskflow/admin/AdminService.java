@@ -50,6 +50,43 @@ public class AdminService {
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public List<Map<String, Object>> analytics(long actor, int days) {
+        checkAdmin(actor);
+        if (days != 7 && days != 30 && days != 90) throw bad("Invalid analytics period");
+        return jdbc.queryForList("""
+            WITH bounds AS (
+                SELECT (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS today
+            ), calendar AS (
+                SELECT today - CAST(:days AS integer) + 1 + i AS day
+                FROM bounds CROSS JOIN generate_series(0,CAST(:days AS integer)-1) AS g(i)
+            ), events AS (
+                SELECT created_at,'users' AS kind FROM users
+                WHERE created_at >= ((SELECT min(day) FROM calendar)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')
+                UNION ALL
+                SELECT created_at,'workspaces' FROM workspaces
+                WHERE created_at >= ((SELECT min(day) FROM calendar)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')
+                UNION ALL
+                SELECT created_at,'projects' FROM projects
+                WHERE created_at >= ((SELECT min(day) FROM calendar)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')
+                UNION ALL
+                SELECT created_at,'tasks' FROM tasks WHERE deleted_at IS NULL
+                  AND created_at >= ((SELECT min(day) FROM calendar)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')
+            ), grouped AS (
+                SELECT (created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS day,
+                    count(*) FILTER (WHERE kind='users') AS users,
+                    count(*) FILTER (WHERE kind='workspaces') AS workspaces,
+                    count(*) FILTER (WHERE kind='projects') AS projects,
+                    count(*) FILTER (WHERE kind='tasks') AS tasks
+                FROM events GROUP BY 1
+            )
+            SELECT c.day::text AS date,coalesce(g.users,0) AS users,
+                coalesce(g.workspaces,0) AS workspaces,coalesce(g.projects,0) AS projects,
+                coalesce(g.tasks,0) AS tasks
+            FROM calendar c LEFT JOIN grouped g ON g.day=c.day ORDER BY c.day
+            """, Map.of("days",days));
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Page list(long actor, String kind, String q, String filter, int page, int size) {
         checkAdmin(actor);
         if (page < 0 || page > 1000000 || size < 1 || size > 100 || q.length() > 254)

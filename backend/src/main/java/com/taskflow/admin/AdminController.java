@@ -19,6 +19,11 @@ public class AdminController {
     @GetMapping("/overview")
     public Object overview(@AuthenticationPrincipal Jwt jwt) { return service.overview(actor(jwt)); }
 
+    @GetMapping("/analytics")
+    public Object analytics(@AuthenticationPrincipal Jwt jwt, @RequestParam(defaultValue="30") int days) {
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(service.analytics(actor(jwt), days));
+    }
+
     @GetMapping("/{kind:users|workspaces|projects|audit}")
     public AdminService.Page list(@AuthenticationPrincipal Jwt jwt, @PathVariable String kind,
             @RequestParam(defaultValue="") String q, @RequestParam(defaultValue="") String filter,
