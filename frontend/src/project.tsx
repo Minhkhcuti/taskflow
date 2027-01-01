@@ -31,6 +31,7 @@ import {
   ChartGantt,
   Paperclip,
   History,
+  Tag,
 } from 'lucide-react'
 import { api, cache, useData } from './api'
 import {
@@ -64,6 +65,7 @@ import { AddProjectMembers, Person } from './project-members'
 import { Schedule } from './schedule'
 import { ProjectFiles } from './files'
 import { ProjectActivity } from './activity'
+import { OrganizationContext, TaskDecorations, LabelManager, organizationPath, type Organization } from './organization'
 import { currentDay, validDay, type ScheduleView, type CalendarMode } from './schedule-dates'
 
 type Move = (t: Task, status: Status, index: number) => void
@@ -117,6 +119,7 @@ function TaskContent({ t, members }: { t: Task; members: Member[] }) {
         <span className="taskNum">#{t.id}</span>
       </span>
       <b className="cardTitle">{t.title}</b>
+      <TaskDecorations id={t.id}/>
       <span className="row taskInfo">
         <Due t={t} />
         {t.description && <AlignLeft size={14} />}
@@ -317,7 +320,7 @@ function TaskList({ path, members, open }: { path: string; members: Member[]; op
           {data.items.map((t) => (
             <button key={t.id} className="line workRow" onClick={() => open(t.id)}>
               <span className="taskNum">#{t.id}</span>
-              <b className="grow crop">{t.title}</b>
+              <span className="grow org-list-title"><b className="crop">{t.title}</b><TaskDecorations id={t.id}/></span>
               <PriorityTag t={t} />
               <Due t={t} />
               <State value={t.status} />
@@ -358,6 +361,8 @@ export function ProjectView({ project: p }: { project: Project }) {
     set(next,{replace:true,preventScrollReset:true})
   }
   const [showMembers, setShowMembers] = useState(false)
+  const [showLabels, setShowLabels] = useState(false)
+  const [label, setLabel] = useState('')
   const [filters, toggle] = useState(false),
     [priority, prio] = useState(''),
     [person, pick] = useState(''),
@@ -374,6 +379,8 @@ export function ProjectView({ project: p }: { project: Project }) {
   const members = useData<Member[]>(path + '/members'),
     people = members.data || []
   const board = useData<Board>(path + '/board', !list && !files && !activity)
+  const organization = useData<Organization>(organizationPath(p.id))
+  useEffect(()=>{ if(label && organization.data && !organization.data.labels.some(l=>String(l.id)===label)) setLabel('') },[label,organization.data])
   const locked =
     p.status === 'ARCHIVED' || w.status === 'ARCHIVED' || (!list && !!board.data?.readOnly)
   const settings = base + '/p/' + p.id + '/settings'
@@ -389,14 +396,16 @@ export function ProjectView({ project: p }: { project: Project }) {
   if (person)
     query.set(person === 'none' ? 'unassigned' : 'assigneeId', person === 'none' ? 'true' : person)
   if (term) query.set('q', term)
-  const filtered = !!(priority || person || status || term)
+  if(label) query.set('labelId',label)
+  const filtered = !!(priority || person || status || term || label)
   const match = (t: Task) =>
+    (!label || !!organization.data?.tasks[String(t.id)]?.labelIds.includes(Number(label))) &&
     (!priority || priority === t.priority) &&
     (!status || status === t.status) &&
     (!person || (person === 'none' ? !t.assigneeId : String(t.assigneeId) === person)) &&
     (!term || [t.title, t.description].some((s) => s?.toLowerCase().includes(term.toLowerCase())))
   const uri = path + '/tasks?' + query.toString()
-  const clearFilters = () => { choose(''); prio(''); pick(''); search(''); apply('') }
+  const clearFilters = () => { choose(''); prio(''); pick(''); search(''); apply(''); setLabel('') }
   const switchView = (nextView: 'board'|'list'|'files'|'activity'|ScheduleView) => {
     const next = new URLSearchParams(params)
     if (nextView !== 'board') next.set('view',nextView)
@@ -405,7 +414,7 @@ export function ProjectView({ project: p }: { project: Project }) {
   }
   const reload = useAction()
   return (
-    <div className="projectView">
+    <OrganizationContext.Provider value={organization.data}><div className="projectView">
       <div className="heading">
         <div className="projectTitle">
           <h1>{p.name}</h1>
@@ -419,6 +428,7 @@ export function ProjectView({ project: p }: { project: Project }) {
             <span className="member-number">{members.data ? people.length : '…'} thành viên</span>
           </button>
           {writable(w) && !locked && <button type="button" className="soft glass" title="Thêm thành viên dự án" onClick={()=>setShowMembers(true)}><UserRoundPlus size={17}/> Thêm thành viên</button>}
+          <button type="button" className="soft glass" aria-label="Nhãn dự án" onClick={()=>setShowLabels(true)}><Tag size={17}/> Nhãn</button>
           <Link
             to={settings}
             className="icon glass"
@@ -521,6 +531,7 @@ export function ProjectView({ project: p }: { project: Project }) {
               </option>
             ))}
           </select>
+          {organization.data && <select aria-label="Lọc nhãn" value={label} onChange={e=>setLabel(e.target.value)}><option value="">Mọi nhãn</option>{organization.data.labels.map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select>}
           {list && (
             <>
               <select aria-label="Sắp xếp" value={sort} onChange={(e) => order(e.target.value)}>
@@ -567,6 +578,7 @@ export function ProjectView({ project: p }: { project: Project }) {
       ) : (
         <Loading />
       )}
+      {showLabels && <LabelManager pid={p.id} close={()=>setShowLabels(false)}/>}
       {showMembers && <Modal title="Thành viên dự án" close={()=>setShowMembers(false)}>
         <Problem error={members.error} retry={members.refetch}/>
         {members.isPending ? <Loading/> : <div className="member-dialog-list">
@@ -598,6 +610,6 @@ export function ProjectView({ project: p }: { project: Project }) {
           close={() => open(0)}
         />
       )}
-    </div>
+    </div></OrganizationContext.Provider>
   )
 }

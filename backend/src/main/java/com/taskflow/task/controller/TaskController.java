@@ -27,12 +27,12 @@ public class TaskController {
     public TaskPageResponse list(@AuthenticationPrincipal Jwt jwt, @PathVariable Long projectId,
             @RequestParam(required = false) String q, @RequestParam(required = false) TaskStatus status,
             @RequestParam(required = false) TaskPriority priority, @RequestParam(required = false) Long assigneeId,
-            @RequestParam(defaultValue = "false") boolean unassigned,
+            @RequestParam(defaultValue = "false") boolean unassigned, @RequestParam(required = false) Long labelId,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size,
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "desc") String direction) {
         return service.list(projectId, actor(jwt), new TaskFilter(q, status, priority, assigneeId,
-                unassigned, page, size, sortBy, direction));
+                unassigned, page, size, sortBy, direction, labelId));
     }
 
     @GetMapping("/tasks/{taskId}")

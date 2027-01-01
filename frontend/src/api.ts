@@ -22,6 +22,12 @@ const fallback: Record<number, string> = {
   429: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.',
 }
 const vi: Record<string, string> = {
+  'Project label limit reached':'Dự án đã có tối đa 50 nhãn.',
+  'Task label limit reached':'Công việc đã có tối đa 12 nhãn.',
+  'Subtask limit reached':'Công việc đã có tối đa 100 việc con.',
+  'Label name already exists':'Tên nhãn đã tồn tại trong dự án.',
+  'Label not found':'Nhãn không còn khả dụng.',
+  'Subtask not found':'Công việc con không còn khả dụng.',
   'Unsupported or invalid file': 'Định dạng tệp không được hỗ trợ hoặc nội dung không hợp lệ.',
   'Attachment storage limit reached': 'Đã đạt giới hạn số tệp hoặc dung lượng lưu trữ.',
   'Attachment not found': 'Tệp không còn khả dụng.',
