@@ -1,0 +1,40 @@
+/* Use dashboard glass tokens; no extra blur layer per label or checklist row. */
+.org-manager,.org-task,.org-task-section {display:flex;flex-direction:column;gap:12px;min-width:0}
+.org-task {border:1px solid var(--glass-rim,var(--line));border-radius:17px;padding:14px;background:var(--glass-field,var(--field))}
+.org-task-section+.org-task-section {border-top:1px solid var(--line);padding-top:13px}
+.org-section-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.org-section-heading h3 {display:flex;align-items:center;gap:7px;margin:0}
+.org-section-heading small,.org-description,.org-empty {color:var(--muted);font-size:12px;margin:0}
+.org-label-form {padding:14px;border:1px solid var(--glass-rim,var(--line));border-radius:15px;background:var(--glass-field,var(--field));gap:12px}
+.org-colors {display:flex;gap:8px;flex-wrap:wrap}
+.org-swatch,.org-chip {--tint:#8295a9}
+[data-color=BLUE]{--tint:#548fea}[data-color=CYAN]{--tint:#42b8c5}[data-color=GREEN]{--tint:#39ad7b}[data-color=AMBER]{--tint:#d9a943}[data-color=ROSE]{--tint:#eb729c}[data-color=VIOLET]{--tint:#a68aee}[data-color=ORANGE]{--tint:#e69253}
+.org-swatch {height:32px;width:32px;min-width:32px;border-radius:10px;background:color-mix(in srgb,var(--tint) 35%,var(--pane));border:1px solid var(--tint);color:var(--ink);display:grid;place-items:center}
+.org-swatch[aria-pressed=true] {outline:2px solid var(--tint);outline-offset:2px}
+.org-form-bottom {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.org-chips {display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+.org-chip {display:inline-flex;align-items:center;gap:5px;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:11px;padding:3px 8px;border-radius:8px;color:var(--ink);background:color-mix(in srgb,var(--tint) 20%,var(--glass-field,var(--field)));border:1px solid color-mix(in srgb,var(--tint) 55%,transparent)}
+.org-chip i {display:block;border-radius:50%;width:7px;height:7px;flex-shrink:0;background:var(--tint)}
+.org-label-list,.org-subtasks {display:flex;flex-direction:column;gap:5px}
+.org-label-row,.org-subtask {display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--glass-surface,var(--pane));min-width:0}
+.org-label-row {flex-wrap:wrap}
+.org-label-picker {display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px}
+.org-label-choice {display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);padding:5px;border-radius:10px}
+.org-label-choice[aria-pressed=true] {border-color:var(--dash-accent,var(--accent));background:var(--glass-active,var(--hover))}
+.org-progress {display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;white-space:nowrap}
+.org-progress-track {height:5px;border-radius:999px;background:var(--line);overflow:hidden;flex:1;min-width:24px}
+.org-progress-track>span {height:100%;display:block;border-radius:inherit;background:var(--dash-accent,var(--accent))}
+.org-progress-compact {max-width:120px}
+.org-card-details {display:flex;flex-direction:column;gap:5px;min-width:0}
+.org-card-details .org-chips {max-width:100%;overflow:hidden}
+.org-card-details .org-chip {max-width:100%;font-size:10px;padding:2px 5px}
+.org-more {font-size:10px;color:var(--muted)}
+.org-subtask input[type=checkbox] {width:17px;height:17px;min-width:17px;accent-color:var(--dash-accent,var(--accent));margin:0}
+.org-subtask-title {flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px}
+.org-subtask.is-done .org-subtask-title {text-decoration:line-through;color:var(--muted)}
+.org-add-subtask,.org-edit-inline {display:flex;flex-direction:row;align-items:center;gap:6px;min-width:0}
+.org-add-subtask input,.org-edit-inline input {flex:1;min-width:0}
+.org-edit-inline {flex:1}
+.org-small {min-height:30px;font-size:11px;padding:5px 8px;gap:5px}
+.org-list-title {display:flex;flex-direction:column;min-width:0;gap:4px;text-align:left}
+@media(max-width:600px){.org-task {padding:10px}.org-label-row .org-chip {max-width:65%}.org-subtask {gap:5px;padding:6px}.org-subtask .icon {padding:4px}.org-card-details .org-chip {font-size:10px}.org-label-form{padding:10px}}

@@ -72,8 +72,11 @@ public class SearchService {
             """);
         if (includes(f, "TASK")) {
             String task = """
-                SELECT 'TASK', id, workspace_id, project_id, id, title, description,
-                  workspace_name, project_name, status, priority, updated_at FROM visible_tasks WHERE true
+                SELECT 'TASK', t.id, t.workspace_id, t.project_id, t.id, t.title,
+                  concat_ws(' ', t.description,
+                    (SELECT string_agg(l.name, ' ' ORDER BY l.id) FROM task_label_links x JOIN project_labels l ON l.id=x.label_id WHERE x.task_id=t.id),
+                    (SELECT string_agg(s.title, ' ' ORDER BY s.id) FROM task_subtasks s WHERE s.task_id=t.id)),
+                  t.workspace_name, t.project_name, t.status, t.priority, t.updated_at FROM visible_tasks t WHERE true
                 """;
             if (!f.status().isEmpty()) { task += " AND status = ?"; args.add(f.status()); }
             if (!f.priority().isEmpty()) { task += " AND priority = ?"; args.add(f.priority()); }

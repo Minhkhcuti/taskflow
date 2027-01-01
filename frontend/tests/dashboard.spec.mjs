@@ -28,6 +28,8 @@ async function fixture(page, options={}) {
   await page.route('**/api/v1/**',async route=>{
     const u=new URL(route.request().url()), p=u.pathname.replace('/api/v1','')
     const json=value=>route.fulfill({json:value})
+    if(/^\/projects\/\d+\/organization$/.test(p))return json({labels:[],tasks:{},canManage:false})
+    if(/^\/tasks\/\d+\/organization$/.test(p))return json({labels:[],labelIds:[],subtasks:[],canEdit:false})
     if(p==='/notifications')return json({items:[],unreadCount:0,nextBeforeId:null})
     if(p==='/collaboration/watch')return json({dataRevision:'0'.repeat(32),inboxRevision:'0'.repeat(32)})
     if(p==='/auth/refresh')return json({accessToken:'mock-session'})

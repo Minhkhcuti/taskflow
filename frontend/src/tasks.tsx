@@ -29,6 +29,7 @@ import {
 import { AddProjectMembers, MemberPicker } from './project-members'
 import { Attachments } from './files'
 import { TaskActivity } from './activity'
+import { TaskOrganizationPanel } from './organization'
 
 export function Options({ values }: { values: Record<string, string> }) {
   return (
@@ -431,6 +432,7 @@ export function Details({
             Tạo bởi {byId(members, t.creatorId) || 'thành viên #' + t.creatorId} ·{' '}
             {date(t.createdAt, true)}
           </small>
+          <TaskOrganizationPanel pid={pid} tid={id} locked={locked || !t.canEdit}/>
           <Attachments taskId={id} locked={locked || !t.canEdit}/>
           <Comments id={id} locked={locked} />
           <TaskActivity taskId={id}/>

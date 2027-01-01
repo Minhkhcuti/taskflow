@@ -1,7 +1,7 @@
 """DEV test only: creates accounts and projects; requires local Mailpit test inbox."""
 import runpy
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -90,8 +90,15 @@ def run():
     assert all(e["category"]=="COMMENT" for e in events(pp,owner,category="COMMENT"))
     assert events(pp,owner,q="check.txt")
     assert not events(pp,owner,q="NO_MATCH_9876")
-    today=datetime.now(timezone.utc).date().isoformat()
-    assert events(pp,owner,**{"from":today,"to":today})
+    # Resolve the expected Vietnam day from each recorded timestamp, not the machine zone.
+    vietnam=timezone(timedelta(hours=7))
+    for e in first["items"]:
+        day=datetime.fromisoformat(e["createdAt"].replace("Z","+00:00")).astimezone(vietnam).date()
+        assert any(r["id"]==e["id"] for r in events(pp,owner,**{"from":day.isoformat(),"to":day.isoformat()}))
+        previous=(day-timedelta(days=1)).isoformat()
+        following=(day+timedelta(days=1)).isoformat()
+        assert all(r["id"]!=e["id"] for r in events(pp,owner,**{"from":previous,"to":previous}))
+        assert all(r["id"]!=e["id"] for r in events(pp,owner,**{"from":following,"to":following}))
     assert events(pp,owner,**{"from":"2000-01-01","to":"2000-01-02"})==[]
     # Revision changes cause existing collaboration client to invalidate activity paths.
     before=request("/collaboration/watch",token=member)

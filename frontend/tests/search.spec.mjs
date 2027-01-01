@@ -12,6 +12,8 @@ async function fixture(page){
   await page.route('**/api/v1/**',async route=>{
     const url=new URL(route.request().url()),path=url.pathname.replace('/api/v1','')
     const json=value=>route.fulfill({json:value})
+    if(/^\/projects\/\d+\/organization$/.test(path))return json({labels:[],tasks:{},canManage:false})
+    if(/^\/tasks\/\d+\/organization$/.test(path))return json({labels:[],labelIds:[],subtasks:[],canEdit:false})
     if(path==='/auth/refresh')return json({accessToken:'mock'})
     if(path==='/users/me')return json(me)
     if(path==='/workspaces')return json([space,second])

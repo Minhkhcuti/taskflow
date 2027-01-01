@@ -1,6 +1,7 @@
 package com.taskflow.task.repository;
 
 import com.taskflow.task.dto.TaskFilter;
+import com.taskflow.organization.TaskLabelLink;
 import com.taskflow.task.entity.*;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.*;
@@ -19,7 +20,7 @@ public class TaskSearchRepository {
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<Task> query = cb.createQuery(Task.class);
         Root<Task> t = query.from(Task.class);
-        query.select(t).where(predicates(cb, t, projectId, filter));
+        query.select(t).where(predicates(cb, query, t, projectId, filter));
         List<Order> orders = new ArrayList<>();
         Expression<?> key;
         if ("priority".equals(filter.sortBy())) {
@@ -41,7 +42,7 @@ public class TaskSearchRepository {
 
         CriteriaQuery<Long> count = cb.createQuery(Long.class);
         Root<Task> ct = count.from(Task.class);
-        count.select(cb.count(ct)).where(predicates(cb, ct, projectId, filter));
+        count.select(cb.count(ct)).where(predicates(cb, count, ct, projectId, filter));
 
         long total = em.createQuery(count).getSingleResult();
         List<Task> rows = em.createQuery(query).setFirstResult(filter.page() * filter.size())
@@ -49,7 +50,7 @@ public class TaskSearchRepository {
         return new Result(rows, total);
     }
 
-    private Predicate[] predicates(CriteriaBuilder cb, Root<Task> t, Long projectId, TaskFilter f) {
+    private Predicate[] predicates(CriteriaBuilder cb, AbstractQuery<?> query, Root<Task> t, Long projectId, TaskFilter f) {
         List<Predicate> result = new ArrayList<>();
         result.add(cb.equal(t.get("projectId"), projectId));
         result.add(cb.isNull(t.get("deletedAt")));
@@ -62,6 +63,13 @@ public class TaskSearchRepository {
         if (f.priority() != null) result.add(cb.equal(t.get("priority"), f.priority()));
         if (f.assigneeId() != null) result.add(cb.equal(t.get("assigneeId"), f.assigneeId()));
         if (f.unassigned()) result.add(cb.isNull(t.get("assigneeId")));
+        if (f.labelId() != null) {
+            Subquery<Long> linked = query.subquery(Long.class);
+            Root<TaskLabelLink> l = linked.from(TaskLabelLink.class);
+            linked.select(l.get("id")).where(cb.equal(l.get("taskId"), t.get("id")),
+                    cb.equal(l.get("projectId"), projectId), cb.equal(l.get("labelId"), f.labelId()));
+            result.add(cb.exists(linked));
+        }
         return result.toArray(Predicate[]::new);
     }
 }

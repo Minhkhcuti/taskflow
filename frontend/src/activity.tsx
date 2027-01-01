@@ -23,10 +23,11 @@ const categoryInfo={
   WORKSPACE:{label:'Không gian',Icon:Building2},
   INVITATION:{label:'Lời mời',Icon:Mail},
 }
-const fields:Record<string,string>={NAME:'tên',TITLE:'tiêu đề',DESCRIPTION:'mô tả',STATUS:'trạng thái',PRIORITY:'mức ưu tiên',ASSIGNEE:'người phụ trách',START_DATE:'ngày bắt đầu',DUE_DATE:'hạn hoàn thành',ROLE:'vai trò',POSITION:'vị trí'}
+const fields:Record<string,string>={NAME:'tên',TITLE:'tiêu đề',DESCRIPTION:'mô tả',STATUS:'trạng thái',PRIORITY:'mức ưu tiên',ASSIGNEE:'người phụ trách',START_DATE:'ngày bắt đầu',DUE_DATE:'hạn hoàn thành',ROLE:'vai trò',POSITION:'vị trí',LABEL:'nhãn',LABEL_COLOR:'màu nhãn',SUBTASK:'việc con',SUBTASK_DONE:'tiến độ việc con'}
 const statusText:Record<string,string>={...states,...invites,ACTIVE:'Đang hoạt động',ARCHIVED:'Đã lưu trữ'}
 function value(e:ActivityEvent, text:string|null){
   if(text===null)return e.field==='ASSIGNEE'?'Chưa giao':'Chưa đặt'
+  if(e.field==='SUBTASK_DONE')return text==='true'?'Hoàn thành':'Chưa hoàn thành'
   if(e.field==='STATUS')return statusText[text]||text
   if(e.field==='PRIORITY')return priorities[text as keyof typeof priorities]||text
   if(e.field==='ROLE')return roles[text as keyof typeof roles]||text
@@ -45,14 +46,18 @@ function sentence(e:ActivityEvent){
   if(e.action==='DELETED')return 'đã xóa '+name
   return 'đã chỉnh sửa '+name
 }
-const utcDate=(s:string)=>new Date(s).toISOString().slice(0,10)
+const activityZone='Asia/Ho_Chi_Minh'
+const dateKeyFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:activityZone,year:'numeric',month:'2-digit',day:'2-digit'})
+const timeFormat=new Intl.DateTimeFormat('vi-VN',{hour:'2-digit',minute:'2-digit',timeZone:activityZone,hourCycle:'h23'})
+const tooltipFormat=new Intl.DateTimeFormat('vi-VN',{dateStyle:'full',timeStyle:'medium',timeZone:activityZone})
+const localDate=(s:string|Date)=>dateKeyFormat.format(typeof s==='string'?new Date(s):s)
 function dayLabel(s:string){
-  const today=utcDate(new Date().toISOString())
+  const today=localDate(new Date())
   if(s===today)return 'Hôm nay'
   const d=new Date(s+'T00:00:00Z')
   return d.toLocaleDateString('vi-VN',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
 }
-const timeLabel=(s:string)=>new Date(s).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',timeZone:'UTC',hour12:false})
+const timeLabel=(s:string)=>timeFormat.format(new Date(s))
 function EventRow({event:e,scope,open}:{event:ActivityEvent;scope:'workspace'|'project'|'task';open?:(id:number)=>void}){
   const kind=categoryInfo[e.category]||{label:'Hoạt động',Icon:Activity}
   const Icon=kind.Icon
@@ -65,7 +70,7 @@ function EventRow({event:e,scope,open}:{event:ActivityEvent;scope:'workspace'|'p
       <div className="activity-top">
         <Avatar id={e.actorId} name={e.actorName} size={25}/>
         <div className="activity-sentence"><strong>{e.actorName}</strong> {sentence(e)}{e.subjectName&&<span className="activity-subject"> {e.subjectName}</span>}</div>
-        <time dateTime={e.createdAt} title={e.createdAt}>{timeLabel(e.createdAt)}</time>
+        <time dateTime={e.createdAt} title={tooltipFormat.format(new Date(e.createdAt))+' (UTC+7)'}>{timeLabel(e.createdAt)}</time>
       </div>
       {hasDiff&&<div className="activity-diff"><span className="activity-before">{value(e,e.oldValue)}</span><ArrowRight size={14}/><span className="activity-after">{value(e,e.newValue)}</span></div>}
       <div className="activity-meta">
@@ -91,7 +96,7 @@ function Feed({path,scope,open,compact=false,workspaceAdmin=true}:{path:string;s
   const allowed=Object.keys(categoryInfo).filter(c=>scope==='task'?['TASK','COMMENT','FILE'].includes(c):scope==='project'||!workspaceAdmin? !['WORKSPACE','INVITATION'].includes(c):true) as Category[]
   function reset(){setCategory('');setSearch('');setTerm('');setFrom('');setTo('');setCursors([])}
   const groups=new Map<string,ActivityEvent[]>()
-  for(const e of data?.items||[]){const d=utcDate(e.createdAt);const group=groups.get(d)||[];group.push(e);groups.set(d,group)}
+  for(const e of data?.items||[]){const d=localDate(e.createdAt);const group=groups.get(d)||[];group.push(e);groups.set(d,group)}
   return <section className={'activity-feed '+(!compact?'glass activity-panel':'activity-compact')} aria-label="Nhật ký hoạt động">
     <header className="activity-header"><div><h2><History size={20}/> {compact?'Lịch sử công việc':'Nhật ký hoạt động'}</h2><small>{scope==='task'?'Các thay đổi của công việc này':scope==='project'?'Thay đổi công việc, thành viên và tài liệu trong dự án':'Các hoạt động trong phạm vi bạn có quyền xem'}</small></div>
       <div className="row"><button type="button" className="icon" title="Làm mới lịch sử" aria-label="Làm mới lịch sử" disabled={isFetching||invalid} onClick={()=>void refetch()}><RefreshCw size={16} className={isFetching?'spin':''}/></button></div>
@@ -99,13 +104,13 @@ function Feed({path,scope,open,compact=false,workspaceAdmin=true}:{path:string;s
     <div className="activity-filters">
       <label className="q glass activity-search"><Search size={16}/><input aria-label="Tìm hoạt động" placeholder="Tìm người, công việc, thay đổi…" type="search" value={search} onChange={e=>setSearch(e.target.value)} maxLength={180}/></label>
       <select aria-label="Loại hoạt động" value={category} onChange={e=>{setCategory(e.target.value);setCursors([])}}><option value="">Mọi hoạt động</option>{allowed.map(c=><option key={c} value={c}>{categoryInfo[c].label}</option>)}</select>
-      {!compact&&<div className="activity-dates"><label><span>Từ ngày (UTC)</span><input type="date" aria-label="Từ ngày" value={from} onChange={e=>{setFrom(e.target.value);setCursors([])}}/></label><label><span>Đến ngày (UTC)</span><input type="date" aria-label="Đến ngày" value={to} onChange={e=>{setTo(e.target.value);setCursors([])}}/></label></div>}
+      {!compact&&<div className="activity-dates"><label><span>Từ ngày (UTC+7)</span><input type="date" aria-label="Từ ngày" value={from} onChange={e=>{setFrom(e.target.value);setCursors([])}}/></label><label><span>Đến ngày (UTC+7)</span><input type="date" aria-label="Đến ngày" value={to} onChange={e=>{setTo(e.target.value);setCursors([])}}/></label></div>}
       {(category||search||from||to)&&<button type="button" className="link" onClick={reset}>Xóa lọc</button>}
     </div>
     {invalid?<p className="problem">Ngày kết thúc phải từ ngày bắt đầu trở đi.</p>:error?<Problem error={error} retry={refetch}/>:!data?<Loading/>:!data.items.length?<div className="activity-empty"><Clock3 size={28}/><b>{category||term||from||to?'Không tìm thấy hoạt động':'Chưa có hoạt động'}</b><small>{category||term||from||to?'Thử thay đổi bộ lọc.':'Nhật ký ghi nhận thay đổi từ khi chức năng được bật.'}</small></div>:<div className="activity-timeline">
       {[...groups].map(([day,events])=><section className="activity-day" key={day}><h3><CalendarDays size={15}/> {dayLabel(day)} <small>{day}</small></h3>{events.map(e=><EventRow key={e.id} event={e} scope={scope} open={open}/>)}</section>)}
     </div>}
-    <footer className="activity-footer"><small><Clock3 size={13}/> Thời gian UTC · Chỉ đọc</small><div className="row">
+    <footer className="activity-footer"><small><Clock3 size={13}/> Giờ Việt Nam (UTC+7) · Chỉ đọc</small><div className="row">
       {cursors.length>0&&<button type="button" className="soft" onClick={()=>setCursors([])}>Mới nhất</button>}
       {cursors.length>0&&<button type="button" className="icon" aria-label="Trang hoạt động trước" onClick={()=>setCursors(cursors.slice(0,-1))}><ChevronLeft size={16}/></button>}
       {data?.nextBeforeId&&!invalid&&!error&&<button type="button" className="soft" disabled={search.trim()!==term||isFetching} onClick={()=>setCursors([...cursors,data.nextBeforeId!])}>Cũ hơn <ChevronRight size={15}/></button>}

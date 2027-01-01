@@ -11,11 +11,11 @@ import org.springframework.transaction.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.*;
-import java.sql.Timestamp;
 import java.util.*;
 
 @Service
 public class ActivityService {
+    private static final ZoneId ACTIVITY_ZONE=ZoneId.of("Asia/Ho_Chi_Minh");
     private static final Set<String> CATEGORIES=Set.of("TASK","COMMENT","FILE","MEMBER","PROJECT","WORKSPACE","INVITATION");
     private final JdbcTemplate db;
     private final WorkspaceAccess workspaces;
@@ -71,8 +71,8 @@ public class ActivityService {
         List<Object> args=new ArrayList<>(scopeArgs);
         if(f.beforeId()!=null){sql.append(" AND e.id<?");args.add(f.beforeId());}
         if(!f.category().isEmpty()){sql.append(" AND e.category=?");args.add(f.category());}
-        if(f.from()!=null){sql.append(" AND e.created_at>=?");args.add(Timestamp.from(f.from().atStartOfDay(ZoneOffset.UTC).toInstant()));}
-        if(f.to()!=null){sql.append(" AND e.created_at<?");args.add(Timestamp.from(f.to().plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant()));}
+        if(f.from()!=null){sql.append(" AND e.created_at>=?");args.add(f.from().atStartOfDay(ACTIVITY_ZONE).toOffsetDateTime());}
+        if(f.to()!=null){sql.append(" AND e.created_at<?");args.add(f.to().plusDays(1).atStartOfDay(ACTIVITY_ZONE).toOffsetDateTime());}
         String term=f.q().strip();
         if(!term.isEmpty()){
             sql.append(" AND strpos(lower(concat_ws(' ',e.actor_name,p.name,t.title,e.subject_name,e.old_value,e.new_value)),lower(?))>0");
@@ -81,7 +81,7 @@ public class ActivityService {
         sql.append(" ORDER BY e.id DESC LIMIT ?");args.add(f.size()+1);
         var rows=db.query(sql.toString(),(rs,row)->new Event(rs.getLong(1),rs.getLong(2),rs.getObject(3,Long.class),rs.getString(4),
             rs.getObject(5,Long.class),rs.getString(6),rs.getBoolean(7),rs.getLong(8),rs.getString(9),rs.getString(10),rs.getString(11),
-            rs.getString(12),rs.getString(13),rs.getString(14),rs.getString(15),rs.getTimestamp(16).toInstant()),args.toArray());
+            rs.getString(12),rs.getString(13),rs.getString(14),rs.getString(15),rs.getObject(16,OffsetDateTime.class).toInstant()),args.toArray());
         boolean more=rows.size()>f.size();
         var items=more?List.copyOf(rows.subList(0,f.size())):List.copyOf(rows);
         return new Page(items,more?items.getLast().id():null);
