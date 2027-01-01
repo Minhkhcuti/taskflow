@@ -34,6 +34,13 @@ async function fixture(page, options={}) {
     if(p==='/users/me')return json(me)
     if(p==='/workspaces')return json(options.empty?[]:[space,second])
     if(p==='/invitations')return json([])
+    if(p==='/search'){
+      const items=u.searchParams.get('q')==='do an'?[
+        {type:'PROJECT',id:22,workspaceId:7,projectId:22,taskId:null,title:projects[1].name,workspaceName:space.name,projectName:projects[1].name,status:'ACTIVE'},
+        {type:'WORKSPACE',id:9,workspaceId:9,projectId:null,taskId:null,title:second.name,workspaceName:second.name,status:'ACTIVE'}
+      ]:[]
+      return json({items,page:0,hasMore:false})
+    }
     if(p==='/workspaces/7/projects')return json(projects)
     if(p==='/workspaces/9/projects')return json([])
     if(p==='/dashboard'){

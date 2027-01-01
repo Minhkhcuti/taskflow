@@ -1,0 +1,50 @@
+/* One frosted shell, no per-result backdrop filter or animated blur. */
+.dashboardShell dialog:has(.tf-search) {
+  width:min(720px,calc(100% - 24px));max-width:720px;
+  inset:min(9vh,80px) 0 auto;margin:0 auto;max-height:86dvh;
+  border-radius:24px;border:1px solid var(--glass-rim);
+  background:linear-gradient(145deg,var(--glass-top),transparent 55%),var(--pane);
+  box-shadow:var(--glass-shadow),0 24px 80px #07172536;
+}
+.dashboardShell dialog:has(.tf-search) .modalContent {padding:20px;gap:14px}
+.dashboardShell dialog:has(.tf-search) .modalContent > header h2 {font-size:18px;letter-spacing:-.03em}
+.tf-search {gap:11px;min-width:0}
+.tf-search .commandInput {border-radius:16px;background:var(--glass-field);border-color:var(--glass-rim);box-shadow:var(--glass-lens-shadow);padding:0 13px}
+.tf-search .commandInput input {min-width:0;font-size:16px;padding:15px 0;flex:1;box-shadow:none;background:transparent}
+.tf-search .commandInput input::-webkit-search-cancel-button {display:none}
+.tf-search-toolbar {display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.tf-search-types {display:flex;gap:3px;flex:1;min-width:0;flex-wrap:wrap}
+.tf-search-types button {font-size:12px;white-space:nowrap;padding:7px 10px;border-radius:999px;color:var(--muted);border:1px solid transparent}
+.tf-search-types button:hover {background:var(--glass-hover)}
+.tf-search-types button[aria-pressed=true] {color:var(--ink);border-color:var(--glass-rim);background:var(--glass-active);box-shadow:inset 0 1px 1px #ffffff30}
+.tf-search-filter-toggle {font-size:12px;min-height:32px;padding:6px 9px;gap:6px;white-space:nowrap}
+.tf-search-filters {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;background:var(--glass-field);border:1px solid var(--glass-rim);border-radius:13px}
+.tf-search-filters label {min-width:0;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+.tf-search-filters select {width:100%;min-width:0;font-size:12px;padding:8px;background:var(--field);border-radius:9px}
+.tf-search-filters .tf-search-check {flex-direction:row;align-items:center;grid-column:span 2}
+.tf-search-check input {width:auto;accent-color:var(--dash-accent)}
+.tf-search-filters .link {justify-self:end;font-size:12px}
+.tf-search-summary {display:flex;gap:7px;align-items:center;min-height:18px;font-size:11px;color:var(--muted);padding:0 3px}
+.tf-search-error {display:flex;gap:8px;align-items:center;justify-content:space-between;color:var(--ink);font-size:12px;border:1px solid var(--line);padding:9px;border-radius:9px}
+.tf-search .commandResults {height:auto;min-height:112px;max-height:min(38vh,365px);padding:0 3px;scrollbar-width:thin;overflow-y:auto}
+.tf-search .commandGroup {padding:10px 8px 5px;color:var(--muted);font-size:11px}
+.tf-search .commandResult {border:1px solid transparent;border-radius:13px;min-height:53px;padding:8px;gap:11px}
+.tf-search .commandResult[aria-selected=true] {background:var(--glass-active);border-color:var(--glass-rim);box-shadow:inset 0 1px 1px #ffffff28;color:var(--ink)}
+.tf-search-icon {width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:var(--glass-field);border:1px solid var(--glass-rim);flex-shrink:0;color:var(--muted)}
+.tf-search .commandResult .grow {font-weight:600;min-width:0}
+.tf-search .commandResult small {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;font-size:11px}
+.tf-search .commandResult .tf-search-excerpt {margin-top:4px;opacity:.86}
+.tf-search-meta {font-size:11px;text-align:right;color:var(--muted);flex-shrink:0}
+.tf-search-pages {display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.tf-search-pages .soft {padding:6px 12px;min-height:32px;font-size:12px}
+.tf-search .commandFooter {padding-top:11px}
+@media(max-width:600px) {
+  .dashboardShell dialog:has(.tf-search) {inset:12px 0 auto;max-height:calc(100dvh - 24px)}
+  .dashboardShell dialog:has(.tf-search) .modalContent {padding:12px;gap:9px}
+  .tf-search .commandResults {max-height:min(36dvh,320px)}
+  .tf-search-types button {padding:6px 8px}
+  .tf-search .commandInput input {font-size:16px}
+  .tf-search-meta {display:none}
+  .tf-search-filters {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce) {.tf-search * {scroll-behavior:auto}}
