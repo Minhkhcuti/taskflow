@@ -22,6 +22,11 @@ const fallback: Record<number, string> = {
   429: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.',
 }
 const vi: Record<string, string> = {
+  'Recurring rule not found':'Lịch định kỳ không còn khả dụng.',
+  'Recurring rule limit reached':'Dự án đã có tối đa 30 lịch định kỳ.',
+  'Recurring assignee must be an active project member':'Chọn thành viên đang hoạt động trong dự án.',
+  'Invalid recurrence schedule':'Ngày hoặc giờ chạy không hợp lệ.',
+
   'Custom field not found':'Trường không còn khả dụng.',
   'Custom field limit reached':'Dự án đã có tối đa 20 trường.',
   'Custom field name already exists':'Tên trường đã tồn tại.',
