@@ -158,58 +158,7 @@
 .adminCompletion {
   padding-top: 11px;
 }
-.adminRing {
-  width: 170px;
-  height: 170px;
-  border-radius: 100%;
-  padding: 12px;
-  margin: 20px auto 23px;
-  display: grid;
-  place-items: center;
-}
-.adminRing > div {
-  width: 100%;
-  height: 100%;
-  border-radius: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: var(--paper);
-}
-.adminRing strong {
-  font-size: 30px;
-}
-.adminRing small {
-  color: var(--muted);
-}
-.adminLegend {
-  display: grid;
-  gap: 8px;
-  font-size: 12px;
-}
-.adminLegend span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-}
-.adminLegend b {
-  margin-left: auto;
-  color: var(--ink);
-}
-.adminLegend i,
-.adminTag i {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  flex: none;
-  border-radius: 50%;
-  background: #1f9d62;
-}
-.adminLegend span:nth-child(2) i {
-  background: var(--faint);
-}
+.adminTag i {display:inline-block;width:8px;height:8px;flex:none;border-radius:50%;background:#1f9d62;}
 .adminTableControls {
   display: flex;
   align-items: center;
@@ -394,22 +343,6 @@
   }
 }
 @media (max-width: 820px) {
-  .adminApp .adminMenu {
-    display: grid;
-  }
-  .adminApp .adminSide {
-    display: none;
-  }
-  .adminApp .adminSide.show {
-    display: flex;
-    position: fixed;
-    inset: 68px 12px auto 12px;
-    width: auto;
-    max-width: 320px;
-    height: calc(100dvh - 80px);
-    z-index: 20;
-    box-shadow: 0 14px 40px #0004;
-  }
   .adminHeading {
     align-items: flex-start;
   }
@@ -457,3 +390,64 @@
 :root[data-glass-quality='smooth'] .adminApp dialog::backdrop {
   backdrop-filter:none;-webkit-backdrop-filter:none;
 }
+
+/* Shared dashboard optics, navigation and graphics quality. */
+.app.dashboardShell.adminApp {--admin-other:#849bb2;--admin-bar:#338b8c}
+:root[data-theme='dark'] .app.dashboardShell.adminApp {--admin-other:#7185a5;--admin-bar:#58bab9}
+.dashboardShell.adminApp .adminContent {gap:17px}
+.dashboardShell.adminApp .top {margin-bottom:3px}
+.dashboardShell.adminApp .adminHeading {margin:0 0 4px;padding:3px 1px 0;flex-wrap:wrap}
+.dashboardShell.adminApp .adminHeading h1 {font-size:clamp(27px,3vw,37px);letter-spacing:-.045em;margin:0 0 5px}
+.dashboardShell.adminApp .adminArea {font-size:13px;cursor:default}
+.dashboardShell.adminApp .adminArea .tile svg {color:var(--dash-muted-accent)}
+.dashboardShell.adminApp .adminSideBottom .profile {border-top:1px solid var(--glass-rim)}
+.dashboardShell.adminApp .adminBack {display:flex;align-items:center;gap:8px}
+.dashboardShell.adminApp .adminMenu {display:none}
+.dashboardShell.adminApp .adminStat {padding:19px}
+.dashboardShell.adminApp .adminStat strong {font-size:35px;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.dashboardShell.adminApp .adminStat svg {color:var(--dash-muted-accent)}
+.dashboardShell.adminApp .adminPanel {padding:20px;min-width:0}
+.dashboardShell.adminApp .adminPanelTitle h2 {font-size:16px;letter-spacing:-.015em;display:flex;align-items:center;gap:8px}
+.dashboardShell.adminApp .adminPanelTitle {flex-wrap:wrap;margin-bottom:15px}
+.dashboardShell.adminApp .adminSummaryIcon {border-color:var(--glass-rim);background:var(--glass-field);border-radius:11px;color:var(--dash-muted-accent)}
+.dashboardShell.adminApp .adminTableWrap {background:var(--glass-field);border-color:var(--glass-rim);border-radius:13px;overscroll-behavior-inline:contain}
+.dashboardShell.adminApp .adminTable th {background:var(--glass-surface);border-color:var(--glass-rim)}
+.dashboardShell.adminApp .adminTable tbody tr:hover {background:var(--glass-hover)}
+.dashboardShell.adminApp :is(.adminSearch,.adminDetailGrid,.adminNotice,.adminConfirm,.adminTag,.adminRole) {background:var(--glass-field);border-color:var(--glass-rim)}
+.dashboardShell.adminApp .adminTrack i {background:linear-gradient(90deg,#338b8c,#75cfc1);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.dashboardShell.adminApp .adminSegments {max-width:100%;flex-wrap:wrap;border-radius:10px;background:var(--glass-field);border-color:var(--glass-rim);box-shadow:none}
+.adminSegments button {font-size:12px;min-height:34px;padding:6px 11px;white-space:nowrap}
+.adminDonut {position:relative;width:min(204px,100%);aspect-ratio:1;margin:12px auto}
+.adminDonut svg {display:block;width:100%;height:100%;overflow:visible}
+.adminDonutCenter {position:absolute;inset:25%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+.adminDonutCenter strong {font-size:clamp(25px,3vw,34px);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.adminDonutCenter small {font-size:11px;line-height:1.25;color:var(--muted)}
+.adminRingActive,.adminRingOther {transition:stroke-dasharray .55s cubic-bezier(.22,.8,.25,1),stroke-dashoffset .55s cubic-bezier(.22,.8,.25,1),stroke-width .2s}
+.adminDonutLegend {display:grid;gap:5px}
+.adminDonutLegend button {display:grid;grid-template-columns:9px minmax(0,1fr) auto 42px;gap:9px;align-items:center;padding:9px 10px;text-align:left;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12px}
+.adminDonutLegend button:hover,.adminDonutLegend button[aria-pressed=true] {background:var(--glass-field);border-color:var(--glass-rim)}
+.adminDonutLegend i {width:9px;height:9px;border-radius:50%;background:#4aabac}
+.adminDonutLegend i[data-key=other] {background:var(--admin-other)}
+.adminDonutLegend b {color:var(--ink);font-variant-numeric:tabular-nums}
+.adminDonutLegend small {text-align:right}
+.adminChartActions,.adminHeadingActions {gap:8px;flex-wrap:wrap}
+.adminChartActions>.icon {width:35px;height:35px;min-height:35px;border-radius:10px;background:var(--glass-field)}
+.adminChartSub {font-size:11px;color:var(--muted);margin:5px 0 0;line-height:1.5}
+.adminChartToolbar {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.adminChartTotal {display:flex;align-items:baseline;gap:7px;color:var(--muted);font-size:12px}
+.adminChartTotal b {font-size:25px;color:var(--ink);font-variant-numeric:tabular-nums}
+.adminChartReadout {min-height:26px;display:flex;gap:9px;align-items:center;font-size:12px;color:var(--muted);margin:12px 0 4px}
+.adminChartReadout b {color:var(--ink)}
+.adminPlot {display:grid;grid-template-columns:42px minmax(0,1fr);gap:7px;min-width:0;padding:0 10px 24px 0}
+.adminAxis {display:flex;flex-direction:column;justify-content:space-between;color:var(--muted);font-size:10px;text-align:right;padding:0 4px 0 0;font-variant-numeric:tabular-nums}
+.adminBars {height:174px;display:grid;gap:clamp(2px,.65vw,8px);position:relative;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 50%);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.adminBar {position:relative;min-width:0;display:block;padding:0;border:0;border-radius:6px 6px 0 0;background:transparent;cursor:pointer;outline-offset:1px}
+.adminBar:hover,.adminBar[aria-pressed=true] {background:var(--glass-hover)}
+.adminBarFill {position:absolute;bottom:0;left:12%;right:12%;height:100%;transform-origin:bottom;background:linear-gradient(0deg,var(--admin-bar),#8bcfc9);border-radius:5px 5px 0 0;transition:transform .5s cubic-bezier(.2,.85,.25,1);pointer-events:none}
+.adminBar[aria-pressed=true] .adminBarFill {background:linear-gradient(0deg,var(--admin-bar),#d3fff3)}
+.adminBarLabel {position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:10px;white-space:nowrap;color:var(--muted);pointer-events:none}
+@media(min-width:1021px){.dashboardShell.adminApp[data-collapsed=true] .adminSideBottom .profile {align-items:center}.dashboardShell.adminApp[data-collapsed=true] .adminBack {padding:0;justify-content:center}}
+@media(min-width:1021px) and (max-width:1280px){.dashboardShell.adminApp .adminStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1020px){.dashboardShell.adminApp .adminMenu {display:grid}.dashboardShell.adminApp .adminSide {display:none}.adminMobileNav .adminSideBottom {margin-top:15px}.dashboardShell.adminApp .adminContent {gap:14px}}
+@media(max-width:600px){.dashboardShell.adminApp .adminPanel {padding:14px}.dashboardShell.adminApp .adminStat {padding:13px}.dashboardShell.adminApp .adminStat strong {font-size:27px}.adminChartToolbar{align-items:flex-start}.adminChartActions{width:100%}.adminSegments button {font-size:11px;padding-inline:8px}.adminPlot{grid-template-columns:28px minmax(0,1fr)}.adminBars{height:140px}.adminBarFill{left:5%;right:5%}.adminBarLabel{font-size:9px}.adminChartTotal b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.adminTrack i,.adminRingActive,.adminRingOther,.adminBarFill{transition:none!important}}

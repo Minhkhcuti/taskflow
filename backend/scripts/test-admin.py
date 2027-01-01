@@ -1,6 +1,8 @@
 """Run only against the local development DB. The smoke test creates a new disposable user."""
 from mailpit_helper import request_code
 import getpass, json, os, urllib.request, urllib.error, uuid
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 BASE = os.environ.get("TASKFLOW_API", "http://127.0.0.1:8080/api/v1")
 admin_email = os.environ.get("TASKFLOW_ADMIN_TEST_EMAIL") or input("Existing System Admin email: ")
@@ -38,6 +40,17 @@ request("/admin/users",401)
 for route in ("overview","users","workspaces","projects","audit","health"):
     request("/admin/"+route,403,token=user)
     request("/admin/"+route,token=admin)
+request("/admin/analytics",401)
+request("/admin/analytics",403,token=user)
+request("/admin/analytics?days=31",400,token=admin)
+today = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).date()
+for days in (7,30,90):
+    points = request("/admin/analytics?days="+str(days),token=admin)[0]
+    assert len(points)==days
+    assert [p["date"] for p in points]==[(today-timedelta(days=days-1-i)).isoformat() for i in range(days)]
+    assert all(set(p)=={"date","users","workspaces","projects","tasks"} and all(p[k]>=0 for k in ("users","workspaces","projects","tasks")) for p in points)
+    assert points[-1]["users"]>=1
+print("PASS: admin analytics 7/30/90 days, Vietnam date buckets, permission and validation")
 found = request("/admin/users?q="+email, token=admin)[0]
 assert found["totalElements"] == 1
 assert found["items"][0]["email"] == email
