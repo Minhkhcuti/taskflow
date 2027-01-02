@@ -41,6 +41,9 @@ spring:
 
 server:
   port: 8080
+  # Trust X-Forwarded-For / X-Forwarded-Proto from local reverse proxy (Caddy / Render)
+  # so auth rate limits key on the real client IP instead of 127.0.0.1.
+  forward-headers-strategy: native
 
 taskflow:
   auth:

@@ -22,7 +22,7 @@ function exportDaily(data:Summary,s:Selection){
   const cell=(v:string|number)=>{let str=String(v);if(typeof v==='string'&&/^[\s\u0000-\u001f]*[=+\-@]/.test(str))str="'"+str;return '"'+str.replaceAll('"','""')+'"'}
   const rows=[['Ngày (VN)','Dự án','Thành viên ghi nhận','Giây','Giờ'],...selectRows(data.days,s).map(r=>[r.date,data.projects.find(p=>p.id===r.projectId)?.name||r.projectId,data.members.find(p=>p.id===r.memberId)?.name||r.memberId,r.seconds,(r.seconds/3600).toFixed(4)])]
   const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
-  const a=document.createElement('a');a.href=url;a.download='taskflow-timesheet-'+data.from+'_'+data.to+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+  const a=document.createElement('a');a.href=url;a.download='taskflow-timesheet-'+data.from+'_'+data.to+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
 function TimeCharts({data,selection}:{data:Summary;selection:Selection}){
   const rows=selectRows(data.days,selection),estimates=selectRows(data.estimates,selection)

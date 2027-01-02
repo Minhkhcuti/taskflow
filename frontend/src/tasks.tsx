@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Check, MessageSquare, Send, Pencil, Trash2, CalendarDays, Copy, UserRoundPlus } from 'lucide-react'
 import { api, cache, ApiError, useData } from './api'
 import { useSpace } from './context'
@@ -320,6 +320,11 @@ export function Details({
   const { data: t, error, refetch } = useData<Task>(path)
   const [draft, set] = useState<Task>()
   const [copied, copy] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => copy(false), 2000)
+    return () => window.clearTimeout(timer)
+  }, [copied])
   const a = useAction()
   const person = t && byId(members, t.assigneeId)
   function change(update: { status: string } | { assigneeId: number | null }) {
@@ -372,8 +377,8 @@ export function Details({
             <span className="grow" />
             <button
               className="icon"
-              title="Sao chép liên kết"
-              aria-label="Sao chép liên kết"
+              title={copied ? 'Đã sao chép liên kết' : 'Sao chép liên kết'}
+              aria-label={copied ? 'Đã sao chép liên kết' : 'Sao chép liên kết'}
               onClick={() =>
                 a.run(async () => {
                   await navigator.clipboard.writeText(location.href)

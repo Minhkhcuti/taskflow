@@ -67,7 +67,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .requestCache(c -> c.disable())
                 .authorizeHttpRequests(a -> a
-                        .requestMatchers(HttpMethod.GET, "/api/v1/health", "/api/v1/auth/options").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/health", "/api/v1/health/ready", "/api/v1/auth/options").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register",
                                 "/api/v1/auth/login", "/api/v1/auth/refresh",
                                 "/api/v1/auth/logout", "/api/v1/auth/registration-code",

@@ -53,7 +53,7 @@ export function ProjectTrash({pid,open}:{pid:number;open:(id:number)=>void}){
     </section>
     {chosen&&<Modal title={chosen.purge?'Xóa vĩnh viễn':'Khôi phục công việc'} close={()=>{if(!a.busy)setChosen(null)}}>
       <div className="trash-confirm"><b>{chosen.item.title}</b>{chosen.purge?<><p>Nội dung, tệp và bình luận sẽ bị xóa không thể khôi phục. Nhật ký và lịch sử thời gian vẫn được giữ lại.</p><label className="trash-check"><input type="checkbox" checked={confirm} onChange={e=>setConfirm(e.target.checked)}/> Tôi hiểu thao tác này không thể hoàn tác.</label></>:<p>Công việc trở lại cuối cột trạng thái cũ cùng dữ liệu còn lưu. Liên kết phụ thuộc và cột mốc đã gỡ không được khôi phục tự động.</p>}</div>
-      {a.problem}<div className="actions"><button className="soft" disabled={a.busy} onClick={()=>setChosen(null)}>Hủy</button><button className={chosen.purge?'danger':'primary'} disabled={a.busy||chosen.purge&&!confirm} onClick={act}>{chosen.purge?'Xóa vĩnh viễn':'Khôi phục'}</button></div>
+      {a.problem}<div className="actions"><button className="soft" disabled={a.busy} onClick={()=>setChosen(null)}>Hủy</button><button className={chosen.purge?'dangerButton':'primary'} disabled={a.busy||chosen.purge&&!confirm} onClick={act}>{chosen.purge?'Xóa vĩnh viễn':'Khôi phục'}</button></div>
     </Modal>}
   </div>
 }

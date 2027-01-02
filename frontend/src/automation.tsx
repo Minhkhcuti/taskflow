@@ -63,6 +63,6 @@ export function ProjectAutomation({pid,people,open,locked}:{pid:number;people:Me
       {(history.length>0||nextBefore)&&<div className="auto-pages"><button className="soft" disabled={!history.length} onClick={()=>setHistory(h=>h.slice(0,-1))}><ChevronLeft size={16}/> Mới hơn</button><small>Trang {history.length+1}</small><button className="soft" disabled={!nextBefore} onClick={()=>nextBefore&&setHistory(h=>[...h,nextBefore])}>Cũ hơn <ChevronRight size={16}/></button></div>}
     </section>
     {edit&&manage&&<RuleEditor pid={pid} people={people} {...edit} close={()=>setEdit(null)}/>}
-    {remove&&manage&&<Modal title="Xóa quy tắc" close={()=>setRemove(null)}><p>Ngừng quy tắc <b>{remove.name}</b>? Lịch sử thực thi được giữ lại.</p>{a.problem}<div className="row"><button className="danger" disabled={a.busy} onClick={()=>a.run(async()=>{await api(endpoint(pid)+'/'+remove.id+'?version='+remove.version,'DELETE');await refresh(pid);setRemove(null)})}>Xóa quy tắc</button><button className="soft" onClick={()=>setRemove(null)}>Hủy</button></div></Modal>}
+    {remove&&manage&&<Modal title="Xóa quy tắc" close={()=>setRemove(null)}><p>Ngừng quy tắc <b>{remove.name}</b>? Lịch sử thực thi được giữ lại.</p>{a.problem}<div className="actions"><button className="soft" onClick={()=>setRemove(null)}>Hủy</button><button className="dangerButton" disabled={a.busy} onClick={()=>a.run(async()=>{await api(endpoint(pid)+'/'+remove.id+'?version='+remove.version,'DELETE');await refresh(pid);setRemove(null)})}>Xóa quy tắc</button></div></Modal>}
   </div>
 }

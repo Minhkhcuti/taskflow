@@ -78,7 +78,9 @@ body:has(.dashboardShell) .scene, body:has(.dashboardShell) #root::before {displ
 .dashboardShell .top .icon {width:40px;height:40px;background:transparent;box-shadow:none;border-color:var(--line)}
 .dashboardShell .top .icon:hover {background:var(--hover)}
 .dashboardShell .top .notify i {background:var(--dash-accent);box-shadow:0 0 0 2px var(--pane)}
-.dashboardShell .primary,.dashboardShell .soft {min-height:40px;border-radius:8px;font-size:13px;box-shadow:none;padding:0 13px}
+.dashboardShell .primary,.dashboardShell .soft,.dashboardShell .dangerButton {min-height:40px;border-radius:8px;font-size:13px;box-shadow:none;padding:0 13px}
+.dashboardShell .dangerButton {background:#ba2949;border-color:#d3425f;color:#fff}
+.dashboardShell .dangerButton:hover:not(:disabled) {background:#a0223e}
 .dashboardShell .primary {background:var(--highlight);border-color:var(--highlight);color:#fff}
 .dashboardShell .primary:hover:not(:disabled) {background:color-mix(in srgb,var(--highlight) 87%,#000)}
 .dashboardShell .soft {background:var(--pane);border-color:var(--line)}

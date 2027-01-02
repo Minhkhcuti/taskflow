@@ -9,6 +9,7 @@ FROM eclipse-temurin:21-jdk AS api
 WORKDIR /work
 COPY backend/.mvn/ .mvn/
 COPY backend/mvnw backend/pom.xml ./
+RUN sh mvnw -B -q dependency:go-offline
 COPY backend/src/ src/
 RUN sh mvnw -B -DskipTests package
 
@@ -19,7 +20,7 @@ COPY --from=edge /usr/bin/caddy /usr/local/bin/caddy
 COPY --from=web /work/dist/ /app/web/
 COPY --from=api /work/target/*.jar /app/app.jar
 COPY deploy/Caddyfile deploy/start.sh ./
-RUN sed -i 's/\r$//' start.sh
+RUN sed -i 's/\r$//' start.sh Caddyfile
 ENV HOME=/tmp PORT=10000
 USER 10001:10001
 EXPOSE 10000

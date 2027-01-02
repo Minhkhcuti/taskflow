@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, useNavigate, useLocation } from "react-router-dom";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -10,9 +10,46 @@ import { Loading, Problem } from "./ui";
 import { Login } from "./auth-screen";
 import { Landscape } from "./scenery";
 import { Shell } from "./shell";
-import { AdminPortal } from "./admin";
 import "./style.css";
 import "./dashboard.css";
+
+const AdminPortal = lazy(() =>
+  import("./admin").then((module) => ({ default: module.AdminPortal })),
+);
+
+class ErrorBoundary extends Component<
+  { children: ReactNode },
+  { error: Error | null }
+> {
+  state: { error: Error | null } = { error: null };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  render() {
+    if (!this.state.error) return this.props.children;
+    const chunkError =
+      /Loading chunk|dynamically imported module|Failed to fetch/i.test(
+        this.state.error.message,
+      );
+    return (
+      <main className="glass center errorBoundary" role="alert">
+        <h2>{chunkError ? "Ứng dụng vừa được cập nhật" : "Đã có lỗi xảy ra"}</h2>
+        <p>
+          {chunkError
+            ? "Phiên bản trang hiện tại đã cũ. Vui lòng tải lại để tiếp tục."
+            : "Giao diện gặp sự cố không mong muốn. Bạn có thể tải lại trang."}
+        </p>
+        <button
+          type="button"
+          className="primary"
+          onClick={() => window.location.reload()}
+        >
+          Tải lại trang
+        </button>
+      </main>
+    );
+  }
+}
 
 function Authenticated({ toggle }: { toggle: React.ReactNode }) {
   const loc = useLocation();
@@ -30,7 +67,17 @@ function Authenticated({ toggle }: { toggle: React.ReactNode }) {
         <Loading />
       </div>
     );
-  return <AdminPortal me={profile.data} toggle={toggle} />;
+  return (
+    <Suspense
+      fallback={
+        <div className="glass center">
+          <Loading />
+        </div>
+      }
+    >
+      <AdminPortal me={profile.data} toggle={toggle} />
+    </Suspense>
+  );
 }
 function App() {
   const [me, set] = useState<Me | null>(),
@@ -57,7 +104,17 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     localStorage.setItem("tf-theme", dark ? "dark" : "light");
-  }, [dark]);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute(
+        "content",
+        me ? (dark ? "#101924" : "#dfe8ec") : dark ? "#080d16" : "#ccdafa",
+      );
+    }
+  }, [dark, me]);
+  useEffect(() => {
+    if (me === null) document.title = "Đăng nhập · TaskFlow";
+  }, [me]);
   const toggle = (
     <button
       type="button"
@@ -95,9 +152,11 @@ function App() {
 }
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={cache}>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </ErrorBoundary>
   </QueryClientProvider>,
 );
 
