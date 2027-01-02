@@ -175,6 +175,10 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
       : loc.pathname === '/inbox'
         ? 'Lời mời'
         : current?.name || links.find((i) => i.to === loc.pathname)?.title || 'Tổng quan'
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)
+  useEffect(() => {
+    document.title = w ? `${page} · ${w.name} · TaskFlow` : `${page} · TaskFlow`
+  }, [page, w])
   const sidebar = (
     <>
       <div className="sideBrand">
@@ -304,7 +308,7 @@ export function Shell({ toggle }: { toggle: ReactNode }) {
             >
               <Search />
               <span>Tìm nhanh</span>
-              <kbd>Ctrl K</kbd>
+              <kbd>{isMac ? '⌘ K' : 'Ctrl K'}</kbd>
             </button>
             <TimeIndicator/>
             {toggle}

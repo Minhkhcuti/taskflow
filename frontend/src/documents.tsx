@@ -169,7 +169,7 @@ function DocumentEditor({doc,path,locked,admin,back}:{doc:Doc;path:string;locked
       if(!dirty&&!saving)return
       const t=e.target as HTMLElement
       if(t.closest('.studio-editor'))return
-      const link=t.closest('a[href],.studio-view-nav button,.sidebar button,.dashboard-sidebar button')
+      const link=t.closest('a[href],.studio-view-nav button,.side button,.side a')
       if(link&&!window.confirm('Tài liệu có thay đổi chưa lưu. Rời trang?')){e.preventDefault();e.stopPropagation()}
     }
     document.addEventListener('click',click,true)

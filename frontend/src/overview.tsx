@@ -108,7 +108,9 @@ export function Projects() {
         <div className="glass panel">
           <Empty
             title={q ? 'Không có kết quả' : archive ? 'Chưa lưu trữ dự án nào' : 'Chưa có dự án'}
-          />
+          >
+            {!q && !archive && <NewProject />}
+          </Empty>
         </div>
       )}
     </>
@@ -301,8 +303,8 @@ export function Overview() {
   const cards = d ? [
     {label:'Dự án đang mở', value:d.activeProjects, Icon:FolderKanban, note:'Dự án bạn có quyền xem', to:base+'/projects', tone:'neutral'},
     {label:'Việc của tôi', value:d.myOpenTasks, Icon:ListChecks, note:'Chờ bạn hoàn thành', to:base+'/mine', tone:'accent'},
-    {label:'Đã hoàn thành', value:d.completedTasks, Icon:CheckCircle2, note:'Trên '+d.totalTasks+' công việc', tone:'good'},
-    {label:'Quá hạn', value:d.overdueTasks, Icon:CircleAlert, note:'Tất cả dự án đang mở', tone:d.overdueTasks?'warning':'neutral'},
+    {label:'Đã hoàn thành', value:d.completedTasks, Icon:CheckCircle2, note:'Trên '+d.totalTasks+' công việc', to:base+'/reports', tone:'good'},
+    {label:'Quá hạn', value:d.overdueTasks, Icon:CircleAlert, note:'Tất cả dự án đang mở', to:base+'/reports', tone:d.overdueTasks?'warning':'neutral'},
   ] : []
   async function refresh() {setRefreshing(true);try{await refreshAll()}finally{setRefreshing(false)}}
   const hour = new Date().getHours()

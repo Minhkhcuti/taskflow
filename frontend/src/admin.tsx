@@ -686,6 +686,9 @@ export function AdminPortal({ me, toggle }: { me: Me; toggle: ReactNode }) {
   useEffect(() => {
     setMobile(false)
   }, [loc.pathname])
+  useEffect(() => {
+    document.title = `${section.title} · Quản trị · TaskFlow`
+  }, [section.title])
   if (me.systemRole !== 'ADMIN')
     return (
       <div className="glass center">

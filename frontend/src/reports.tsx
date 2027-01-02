@@ -123,7 +123,7 @@ function downloadCsv(rows:Ranked[],today:string,projectName:string){
   const values=rows.map(({name,totals:t})=>[today,projectName,name,total(t),open(t),t.done,t.overdue,t.onTime,t.lateDone,t.unknownCompletion,t.subtaskTotal,t.subtaskDone])
   const text='\uFEFF'+[header,...values].map(row=>row.map(csvCell).join(',')).join('\r\n')
   const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}))
-  const a=document.createElement('a');a.href=url;a.download='taskflow-report-'+today+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+  const a=document.createElement('a');a.href=url;a.download='taskflow-report-'+today+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)
 }
 export function Reports(){
   const {w,base}=useSpace()
