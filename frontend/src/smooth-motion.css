@@ -1,0 +1,65 @@
+/* One-shot compositor transitions. No perpetual decoration or extra blur. */
+@media(prefers-reduced-motion:no-preference) {
+  html[data-tf-theme-motion='native']::view-transition {pointer-events:none}
+  html[data-tf-theme-motion='native']::view-transition-group(root) {animation-duration:340ms}
+  html[data-tf-theme-motion='native']::view-transition-old(root) {
+    animation:tf-theme-out 340ms cubic-bezier(.22,.65,.32,1) both;
+    mix-blend-mode:normal;z-index:1;
+  }
+  html[data-tf-theme-motion='native']::view-transition-new(root) {
+    animation:none;mix-blend-mode:normal;
+  }
+  html[data-tf-theme-motion='native'] .celestial-orb {
+    view-transition-name:tf-theme-orb;transition:none!important;
+  }
+  html[data-tf-theme-motion='native']::view-transition-group(tf-theme-orb) {
+    animation-duration:340ms;animation-timing-function:cubic-bezier(.2,.75,.25,1);
+  }
+  html[data-tf-theme-motion='native']::view-transition-old(tf-theme-orb),
+  html[data-tf-theme-motion='native']::view-transition-new(tf-theme-orb) {
+    animation-duration:340ms;animation-timing-function:ease-in-out;
+  }
+  @keyframes tf-theme-out {from{opacity:1}to{opacity:0}}
+
+  /* Fallback for browsers without same-document view transitions. */
+  html[data-tf-theme-motion='fallback'] body,
+  html[data-tf-theme-motion='fallback'] .dashboardShell,
+  html[data-tf-theme-motion='fallback'] .dashboardShell :is(.side,.top,.panel,.metric,.dashMetrics,.projectCard,.column,.taskCard,.boardTools,.studio-library,.studio-editor,.adminPanel,.adminStat) {
+    transition:background-color 280ms ease,color 220ms ease,border-color 280ms ease,box-shadow 280ms ease;
+  }
+  html[data-tf-theme-motion='fallback'] .authExperience :is(.authPanel,.authContent,.authModeSwitch),
+  html[data-tf-theme-motion='fallback'] .authExperience .authPanel::before {
+    transition:background-color 280ms ease,color 220ms ease,border-color 280ms ease;
+  }
+
+  /* Crossfade the track layers rather than trying to interpolate gradients. */
+  .celestial-track {isolation:isolate}
+  .celestial-track::before {
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(circle at 22% 28%,#cfe8ff 0 1px,transparent 1.5px),
+      radial-gradient(circle at 40% 67%,#abbbf8 0 1px,transparent 1.5px),
+      linear-gradient(120deg,#111a32,#292c4e);
+    opacity:0;transition:opacity 340ms ease;
+  }
+  .celestial-toggle[aria-pressed='true'] .celestial-track {
+    background:linear-gradient(125deg,#b9dae9,#e0ebd9 56%,#f1d59b);
+  }
+  .celestial-toggle[aria-pressed='true'] .celestial-track::before {opacity:1}
+  html[data-tf-theme-motion='native'] .celestial-track::before {transition:none}
+  .celestial-day,.celestial-night {z-index:1}
+  .celestial-orb {z-index:2}
+
+  /* Mobile drawer and tab controls use small, consistent movements. */
+  .dashboardShell .studio-nav-button,.dashboardShell .dashWorkTabs button {
+    transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease,box-shadow 180ms ease;
+  }
+  .dashboardShell .studio-nav-pop {animation:tf-pop-in 180ms cubic-bezier(.2,.75,.25,1) both}
+  @keyframes tf-pop-in {from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+  @media(max-width:1020px) {
+    .dashboardShell dialog:has(.mobileNav)[open] {animation:tf-drawer-in 250ms cubic-bezier(.2,.75,.25,1) both}
+    @keyframes tf-drawer-in {from{opacity:.45;transform:translateX(-24px)}to{opacity:1;transform:translateX(0)}}
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  html::view-transition-group(*),html::view-transition-old(*),html::view-transition-new(*) {animation:none!important}
+}

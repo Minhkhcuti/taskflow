@@ -83,7 +83,10 @@ function App() {
   const [me, set] = useState<Me | null>(),
     [error, failure] = useState<unknown>();
   const [dark, theme] = useState(
-    () => localStorage.getItem("tf-theme") === "dark",
+    () => {
+      const saved = localStorage.getItem("tf-theme");
+      return saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    },
   );
   const nav = useNavigate();
   function enter(user: Me | null) {
@@ -108,7 +111,7 @@ function App() {
     if (meta) {
       meta.setAttribute(
         "content",
-        me ? (dark ? "#101924" : "#dfe8ec") : dark ? "#080d16" : "#ccdafa",
+        me ? (dark ? "#101526" : "#dfe8ec") : dark ? "#080d16" : "#ccdafa",
       );
     }
   }, [dark, me]);
@@ -118,12 +121,17 @@ function App() {
   const toggle = (
     <button
       type="button"
-      className="icon glass theme"
+      className="icon glass theme celestial-toggle"
       title={dark ? "Chế độ sáng" : "Chế độ tối"}
       aria-label="Đổi giao diện"
-      onClick={() => theme(!dark)}
+      aria-pressed={dark}
+      onClick={() => transitionTheme(!dark, theme)}
     >
-      {dark ? <Sun /> : <Moon />}
+      <span className="celestial-track" aria-hidden="true">
+        <span className="celestial-day"><Sun size={13} /></span>
+        <span className="celestial-night"><Moon size={13} /></span>
+        <span className="celestial-orb" />
+      </span>
     </button>
   );
   return (
@@ -165,3 +173,7 @@ import "./board.css";
 import "./workbench.css";
 
 import "./admin.css";
+
+import "./responsive.css";
+import "./smooth-motion.css";
+import { transitionTheme } from "./theme-motion";

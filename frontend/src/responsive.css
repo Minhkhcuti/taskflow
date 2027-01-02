@@ -1,0 +1,172 @@
+/* TaskFlow Aurora — keep the optical effect small and static except on toggle. */
+:root[data-theme='dark'] .app.dashboardShell {
+  --glass-canvas:#101526;
+  --glass-light:radial-gradient(ellipse at 4% 3%,#246b795c,transparent 45%),
+    radial-gradient(ellipse at 87% 0%,#553d8b69,transparent 43%),
+    radial-gradient(ellipse at 70% 95%,#205d7760,transparent 48%),
+    linear-gradient(150deg,#18243a,#111a2c 48%,#172238);
+  --glass-surface:#162439bd;
+  --glass-rail:#23354e9e;
+  --glass-top:#20324ae8;
+  --glass-field:#101a2ab0;
+  --glass-rim:#bfcdf338;
+  --glass-active:linear-gradient(120deg,#6ddacc29,#9b86f128);
+  --glass-hover:#acc8ff1c;
+  --dash-accent:#9de5da;
+  --dash-muted-accent:#b0f0e6;
+  --muted:#c1cce1;
+  --faint:#a8b7d2;
+  --ink:#f2f5ff;
+  --pane:#24324b;
+  --paper:#26364f;
+  --field:#18253b;
+}
+:root[data-theme='dark'] .login.authExperience[data-lit='true']::after {
+  background:radial-gradient(ellipse at 24% 35%,#5b9fb74d,transparent 48%),
+    radial-gradient(ellipse at 87% 26%,#7756ab61,transparent 52%),
+    linear-gradient(155deg,#192e45,#152235 52%,#25233e);
+}
+/* Own two-tone celestial switch. Same underlying button/keyboard behaviour. */
+#root > .celestial-toggle,
+#root:has(.authExperience) > .celestial-toggle,
+.dashboardShell .top .celestial-toggle {
+  flex:0 0 auto;width:74px;min-width:74px;height:44px;padding:4px;
+  border-radius:99px;overflow:hidden;border:1px solid var(--glass-rim,#acc9e477);
+  background:var(--glass-field,#17273d);box-shadow:inset 0 1px 2px #b6dcff30;
+}
+.celestial-track {
+  position:relative;display:block;width:64px;height:30px;border-radius:99px;
+  background:linear-gradient(125deg,#b9dae9,#e0ebd9 56%,#f1d59b);
+  box-shadow:inset 0 1px 4px #344f6050;
+}
+.celestial-day,.celestial-night {
+  position:absolute;top:0;display:grid;place-items:center;height:30px;width:29px;
+}
+.celestial-day{left:0;color:#866018}
+.celestial-night{right:0;color:#385775}
+.celestial-orb {
+  position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;
+  border:1px solid #fff9;
+  background:radial-gradient(circle at 34% 30%,#fff9da 0%,#ffe8a3 35%,#f4bb58 76%,#c58a36);
+  box-shadow:0 0 7px #ffda839c,inset -2px -2px 4px #9a64192e;
+  transition:transform 390ms cubic-bezier(.2,.8,.2,1);
+}
+.celestial-toggle[aria-pressed='true'] .celestial-track {
+  background:radial-gradient(circle at 22% 28%,#cfe8ff 0 1px,transparent 1.5px),
+    radial-gradient(circle at 40% 67%,#abbbf8 0 1px,transparent 1.5px),
+    linear-gradient(120deg,#111a32,#292c4e);
+}
+.celestial-toggle[aria-pressed='true'] .celestial-day{color:#a3b3cc}
+.celestial-toggle[aria-pressed='true'] .celestial-orb {
+  transform:translateX(34px);
+  background:radial-gradient(circle at 62% 63%,#9aa9c8 0 11%,transparent 13%),
+    radial-gradient(circle at 34% 30%,#f4f6ff,#c0d0f0 40%,#7e8db0 77%,#485578);
+  box-shadow:0 0 8px #9ebdfaaf,inset -3px -2px 4px #35436950;
+}
+@media (prefers-reduced-motion:reduce){.celestial-orb{transition:none}}
+/* Avoid relying on body overflow:hidden to contain oversized project content. */
+.dashboardShell .content,.dashboardShell .projectView,.dashboardShell .tf-view-motion,
+.dashboardShell .studio-editor,.dashboardShell .studio-library-layout {min-width:0;max-width:100%}
+.dashboardShell :is(.heading,.dashHeading,.adminHeading) > * {min-width:0}
+.dashboardShell .projectTitle h1 {overflow-wrap:anywhere}
+.dashboardShell :is(.adminTableWrap,.report-table-scroll,.schedule-calendar-scroll,.schedule-gantt-scroll,.kanban,.tf-office section) {
+  max-width:100%;overscroll-behavior-x:contain;
+}
+@media(max-width:1280px){
+  .dashboardShell .top .jump kbd{display:none}
+  .dashboardShell .top>.sync-indicator span{display:none}
+  .dashboardShell .top>.sync-indicator{flex:none}
+}
+@media(max-width:1020px){
+  .dashboardShell .top{gap:9px}
+  .dashboardShell .top .crumb{min-width:0}
+  .dashboardShell .top .crumb a,.dashboardShell .top .crumb strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dashboardShell dialog:has(.mobileNav){
+    margin:0 auto 0 0;inset:0 auto 0 0;height:100dvh;max-height:100dvh;
+    width:min(355px,calc(100% - 28px));border-radius:0 24px 24px 0;
+    background:var(--paper);overscroll-behavior:contain;
+    padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);
+  }
+  .dashboardShell dialog:has(.mobileNav) .modalContent>header{position:sticky;top:0;background:var(--paper);z-index:2}
+  .dashboardShell .mobileNav nav a{min-height:44px}
+  .dashboardShell .mobileNav .shortcuts{max-height:none}
+  .dashboardShell .top .jump{width:44px;height:44px;padding:0;flex:none}
+  .dashboardShell .top .jump span{display:none}
+}
+@media(max-width:640px){
+  .app.dashboardShell {padding:8px max(10px,env(safe-area-inset-right)) 18px max(10px,env(safe-area-inset-left))}
+  .dashboardShell .top {flex-wrap:wrap;gap:6px;align-content:center;padding:8px;top:5px;margin-bottom:16px}
+  .dashboardShell .top .crumb{display:flex;order:-2;flex:1 1 100%;font-size:12px;padding:2px 4px;gap:6px}
+  .dashboardShell .top .crumb strong,.dashboardShell .top .crumb svg{display:block}
+  .dashboardShell .top .crumb a{max-width:52%}
+  .dashboardShell .top>.notification-bell{margin-left:auto}
+  .dashboardShell .top:has(.time-header) .crumb{display:flex}
+  .dashboardShell .top:has(.time-header) .time-header{order:8;flex:1 0 100%;max-width:100%;margin:0}
+  .dashboardShell .top .time-header-text{flex:1}
+  .dashboardShell .top .time-header-text>a{display:block;max-width:100%}
+  .dashboardShell .top .time-header-error{width:min(250px,100%)}
+  .dashboardShell .top .celestial-toggle{width:74px;min-width:74px;height:44px}
+  .dashboardShell .top .sync-indicator{padding:0 3px}
+  .dashboardShell :is(.heading,.dashHeading,.adminHeading){flex-wrap:wrap}
+  .dashboardShell :is(.projectActions,.dashActions,.adminHeadingActions){width:100%;justify-content:flex-start;flex-wrap:wrap;gap:7px}
+  .dashboardShell :is(.projectActions,.dashActions,.adminHeadingActions) :is(button,a){min-height:44px;max-width:100%;white-space:normal}
+  .dashboardShell .projectTitle p{white-space:normal;overflow-wrap:anywhere}
+  .dashboardShell .projectView .heading{margin-bottom:16px}
+  .dashboardShell .studio-view-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dashboardShell .studio-nav-button{min-height:44px;justify-content:flex-start;padding-inline:8px}
+  .dashboardShell .studio-nav-group:nth-child(3) .studio-nav-pop{left:0;right:auto}
+  .dashboardShell .studio-project-actions{flex-wrap:wrap}
+  .dashboardShell .studio-project-actions .q{flex:1 0 100%;width:100%;min-height:44px}
+  .dashboardShell .studio-project-actions :is(.soft,.icon){min-height:44px}
+  .dashboardShell .kanban{grid-template-columns:repeat(5,minmax(min(76vw,290px),1fr));scroll-snap-type:x proximity;margin:0;padding-bottom:16px}
+  .dashboardShell .kanban .column{scroll-snap-align:start;min-height:360px}
+  .dashboardShell .kanban .column .addTask{min-height:44px}
+  .dashboardShell .subFilters select{min-width:min(100%,132px)}
+  .dashboardShell .report-filter-row label{flex:1 1 100%}
+  .dashboardShell .report-filter-row :is(input,select){min-width:0;max-width:100%;width:100%}
+  .dashboardShell .dashMetric{padding:12px 10px}
+  .dashboardShell .dashMetricTop{flex-wrap:wrap;font-size:11px}
+  .dashboardShell .dashMetric small{overflow-wrap:anywhere}
+  .dashboardShell dialog:not(:has(.mobileNav)){max-width:calc(100% - 16px);max-height:calc(100dvh - 20px);border-radius:18px}
+  .dashboardShell .modalContent{min-width:0;padding:14px;gap:14px}
+  .dashboardShell .modalContent>header h2{min-width:0;overflow-wrap:anywhere}
+  .dashboardShell .modalContent>header .icon{flex:none;min-width:44px;min-height:44px}
+  .dashboardShell .studio-library-tools .studio-doc-search{max-width:100%;min-width:0;width:100%}
+  .dashboardShell .studio-library-actions{gap:7px}
+  .dashboardShell .studio-editor .studio-title{min-width:0;flex:1 1 calc(100% - 60px)}
+  .dashboardShell .studio-editor .studio-format{flex-wrap:wrap}
+  .dashboardShell .studio-editor .doc-group{flex-wrap:wrap;max-width:100%}
+  .dashboardShell .studio-editor .doc-group button{min-height:40px;min-width:40px}
+  .dashboardShell .studio-editor .studio-paper .ProseMirror{min-height:640px;padding:28px 18px}
+  .dashboardShell .studio-editor .studio-paper-zone{min-height:0;padding:12px 8px}
+  .dashboardShell .studio-editor .studio-editor-foot{padding:9px 12px}
+  .tf-reader header{min-width:0;flex-wrap:wrap}
+  .tf-reader header strong{min-width:0;overflow-wrap:anywhere;max-width:100%}
+  .word-desk .word-tools :is(button,a){min-height:40px;min-width:36px}
+}
+/* Match the wider toggle on the login stage; do not overlap the quality control. */
+.authExperience .authQuality{right:calc(clamp(22px,4vw,58px) + 84px)}
+@media(min-width:641px) and (max-width:1020px){
+  .dashboardShell .top:has(.time-header){flex-wrap:wrap}
+  .dashboardShell .top:has(.time-header) .time-header{order:8;flex:1 1 100%;max-width:100%;margin:0}
+}
+@media(max-width:480px){
+  #root:has(.authExperience) > .celestial-toggle{top:16px;right:12px}
+  .authExperience .authStageBrand{top:19px;left:14px}
+  .authExperience .authStageBrand .brand{font-size:18px;gap:7px}
+  .authExperience .authStageBrand .brand img{width:30px;height:30px}
+  .authExperience .authQuality{top:16px;right:94px;min-height:44px;width:44px;padding:0;justify-content:center}
+  .authExperience .authQuality span{display:none}
+  .authExperience .authPanel{padding-inline:18px}
+}
+@media(max-width:360px){
+  .dashboardShell .top{gap:4px}
+  .dashboardShell .top .icon:not(.celestial-toggle),.dashboardShell .top .jump{width:42px;height:44px}
+  .dashboardShell .studio-nav-button{font-size:11px}
+}
+@media(prefers-reduced-transparency:reduce){
+  :root[data-theme='dark'] .dashboardShell .workspaceAtmosphere{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .dashboardShell .celestial-orb,.celestial-orb{transition:none!important;transition-duration:0s!important}
+}
